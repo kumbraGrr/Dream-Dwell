@@ -1,0 +1,173 @@
+# =============================================================================
+# Local development compose. Secrets are read from `.env` (not committed).
+# Run: `docker compose -f docker-compose.local.yml up -d`
+# Ollama (opcionalno): `docker compose -f docker-compose.local.yml --profile ollama up -d ollama`
+# Stop/remove (dev_* containers only): `docker compose -f docker-compose.local.yml down`
+# Project name is fixed so this never clashes with docker-compose.mapzez.yml.
+# =============================================================================
+
+name: dreamdwell-local
+
+services:
+  frontend:
+    image: node:18-alpine
+    container_name: dev_frontend
+    working_dir: /app
+    volumes:
+      - ./Fronted/dream-dwell:/app
+    command: sh -c "npm install && npm start"
+    environment:
+      REACT_APP_API_URL: ${REACT_APP_API_URL}
+      REACT_APP_KEYCLOAK_URL: ${REACT_APP_KEYCLOAK_URL}
+      REACT_APP_KEYCLOAK_REALM: ${REACT_APP_KEYCLOAK_REALM}
+      REACT_APP_KEYCLOAK_CLIENT_ID: ${REACT_APP_KEYCLOAK_CLIENT_ID}
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "3000:3000"
+    networks:
+      - mapzez-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: WebApplication1/Dockerfile
+    container_name: dev_backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ASPNETCORE_URLS: http://+:${BACKEND_HTTP_PORT}
+      # Same service DNS names as docker-compose.mapzez.yml (Docker network, not host localhost).
+      ConnectionStrings__DreamDwellDatabase: "Host=${APP_DB_HOST};Port=${APP_DB_PORT};Database=${APP_DB_NAME};Username=${APP_DB_USER};Password=${APP_DB_PASSWORD}"
+      Valhalla__BaseUrl: ${VALHALLA_BASE_URL}
+      Nominatim__BaseUrl: ${NOMINATIM_BASE_URL}
+      Nominatim__UseDockerInternalHost: "true"
+      OpenTripPlanner__BaseUrl: ${OPENTRIPPLANNER_BASE_URL}
+      Keycloak__Authority: ${KEYCLOAK_HOSTNAME}/realms/${KEYCLOAK_REALM}
+      Keycloak__Audience: ${KEYCLOAK_AUDIENCE}
+      Keycloak__RequireHttps: ${KEYCLOAK_REQUIRE_HTTPS}
+      TomTom__BaseUrl: ${TOMTOM_BASE_URL}
+      TomTom__ApiKey: ${TOMTOM_API_KEY}
+      # Ključ za ponovni prikaz kupčevog pristupnog linka (AES-GCM uz sažetak).
+      # Neproslijeđen ključ = „Prikaži link" tiho nikad ne radi; vidi .env.example.
+      Customer__TokenCipherKey: ${CUSTOMER_TOKEN_CIPHER_KEY}
+      Customer__TokenCipherKeyId: ${CUSTOMER_TOKEN_CIPHER_KEY_ID}
+      Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS}
+      # AI (Ollama u istoj mreži — vidi servis `ollama` ispod). Override u `.env` po potrebi.
+      Ai__Enabled: ${AI__ENABLED:-true}
+      Ai__Provider: ${AI__PROVIDER:-OpenAI}
+      Ai__BaseUrl: ${AI__BASEURL:-http://ollama:11434/v1/}
+      Ai__Model: ${AI__MODEL:-qwen:14b}
+      Ai__ApiKey: ${AI__APIKEY:-ollama-local}
+      Ai__MaxTokens: ${AI__MAXTOKENS:-600}
+      Ai__Temperature: ${AI__TEMPERATURE:-0.4}
+      Ai__CacheTtlHours: ${AI__CACHETTLHOURS:-24}
+      Ai__PromptVersion: ${AI__PROMPTVERSION:-v1}
+      Ai__TimeoutSeconds: ${AI__TIMEOUTSECONDS:-120}
+    ports:
+      - "${BACKEND_HTTP_PORT}:${BACKEND_HTTP_PORT}"
+    networks:
+      - mapzez-net
+    depends_on:
+      valhalla:
+        condition: service_started
+      nominatim:
+        condition: service_started
+      opentripplanner:
+        condition: service_healthy
+
+  # Ollama — samo s profilom: docker compose -f docker-compose.local.yml --profile ollama up -d ollama
+  ollama:
+    profiles:
+      - ollama
+    image: ollama/ollama:latest
+    container_name: dev_ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - mapzez-net
+    # Za NVIDIA na Linux hostu: odkomentiraj i prilagodi.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  valhalla:
+    image: ghcr.io/nilsnolde/docker-valhalla/valhalla:latest
+    container_name: dev_valhalla
+    volumes:
+      - ./data/valhalla:/custom_files
+    environment:
+      tile_urls: https://download.geofabrik.de/europe/croatia-latest.osm.pbf
+    networks:
+      - mapzez-net
+
+  # Nominatim 5.3 — first start imports Croatia PBF (long). PG data in Docker volume nominatim_pg16.
+  nominatim:
+    image: mediagis/nominatim:5.3
+    container_name: dev_nominatim
+    restart: unless-stopped
+    shm_size: 1gb
+    ports:
+      - "8080:8080"
+    environment:
+      # See docker-compose.mapzez.yml — Gunicorn 25+ + sudo -E HOME=/root issue
+      HOME: /home/nominatim
+      PBF_URL: https://download.geofabrik.de/europe/croatia-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/europe/croatia-updates/
+      UPDATE_MODE: continuous
+      REPLICATION_UPDATE_INTERVAL: 86400
+      REPLICATION_RECHECK_INTERVAL: 604800
+      THREADS: 2
+    volumes:
+      - nominatim_pg16:/var/lib/postgresql/16/main
+    networks:
+      - mapzez-net
+
+  opentripplanner:
+    image: opentripplanner/opentripplanner:2.7.0
+    container_name: dev_opentripplanner
+    volumes:
+      - ./data/otp:/var/opentripplanner
+    command: ["--load", "--serve"]
+    # Host 8080 is nominatim — use 8082 to hit OTP from the machine (curl / browser).
+    ports:
+      - "8082:8080"
+    healthcheck:
+      # No curl -f: some OTP paths return 404; we only need "TCP + HTTP responds".
+      test: ["CMD-SHELL", "curl -sS --connect-timeout 2 --max-time 5 -o /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+    networks:
+      - mapzez-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: dev_keycloak
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    command: start-dev --import-realm
+    volumes:
+      - ./keycloak/realms:/opt/keycloak/data/import
+      - keycloak-data:/opt/keycloak/data
+    ports:
+      - "${KEYCLOAK_HTTP_PORT}:8080"
+    networks:
+      - mapzez-net
+
+volumes:
+  keycloak-data:
+  nominatim_pg16:
+    # Keep using the existing imported DB even if Compose is started without -p dreamdwell-local.
+    name: dreamdwell-local_nominatim_pg16
+  ollama_data:
+
+networks:
+  mapzez-net:
+    external: true

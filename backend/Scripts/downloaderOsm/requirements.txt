@@ -1,0 +1,10 @@
+psycopg2-binary
+geopandas
+sqlalchemy
+geoalchemy2
+overturemaps
+requests
+shapely
+pyproj
+rapidfuzz
+pyarrow

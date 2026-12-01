@@ -1,0 +1,112 @@
+################################################################################
+# DreamDwell .gitignore
+################################################################################
+
+# -----------------------------------------------------------------------------
+# Secrets & local env (CRITICAL — never commit these)
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+appsettings.*.Local.json
+secrets/
+
+# -----------------------------------------------------------------------------
+# .NET build output
+# -----------------------------------------------------------------------------
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Oo]ut/
+publish/
+*.pdb
+
+# -----------------------------------------------------------------------------
+# Visual Studio / Rider / VSCode
+# -----------------------------------------------------------------------------
+.vs/
+.vscode/*
+!.vscode/settings.Example.json
+.idea/
+*.swp
+*.iml
+
+# (Preserved from original .gitignore)
+/.vs/CopilotSnapshots/7467A7D590C6A847B62CAA897122EB99
+
+# -----------------------------------------------------------------------------
+# Node / React frontend
+# -----------------------------------------------------------------------------
+node_modules/
+dist/
+build/
+.next/
+.cache/
+.parcel-cache/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -----------------------------------------------------------------------------
+# Large data directories (preserved from original)
+# -----------------------------------------------------------------------------
+/data
+
+# -----------------------------------------------------------------------------
+# Logs & runtime
+# -----------------------------------------------------------------------------
+*.log
+logs/
+dreamdwell-*.log
+
+# -----------------------------------------------------------------------------
+# OS cruft
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -----------------------------------------------------------------------------
+# Tests & tooling
+# -----------------------------------------------------------------------------
+TestResults/
+*.tmp
+*.bak
+
+# -----------------------------------------------------------------------------
+# Monorepo (studeni 2026.) — frontend i backend više nisu zasebni repoi
+# -----------------------------------------------------------------------------
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Lokalne radne kopije alata (Claude Code, Kilo) i osobne postavke
+.claude/worktrees/
+.claude/settings.local.json
+**/.kilo/worktrees/
+
+# Podaci koje skripte proizvode — veliki (do 500 MB), regeneriraju se skriptom
+backend/Scripts/downloaderOsm/*.dbf
+backend/Scripts/downloaderOsm/*.shp
+backend/Scripts/downloaderOsm/*.shx
+backend/Scripts/downloaderOsm/*.prj
+backend/Scripts/downloaderOsm/*.cpg
+backend/Scripts/downloaderOsm/*.parquet
+backend/Scripts/downloaderOsm/_poi_cache/
+backend/Scripts/downloaderOsm/_poi_cache_compare/
+backend/Scripts/screaper/_geocode_cache/

@@ -1,0 +1,278 @@
+/* Kupčeva stranica /analiza — javna, bez ijedne kontrole za uređivanje. */
+
+.ca-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 16px;
+  background: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  color: #0f172a;
+}
+
+.ca-panel {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 3px solid #2563eb;
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+  padding: 28px;
+  max-width: 520px;
+  width: 100%;
+}
+.ca-good { border-top-color: #16a34a; }
+.ca-bad { border-top-color: #dc2626; }
+.ca-warn { border-top-color: #f59e0b; }
+
+.ca-title { margin: 0 0 10px; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.ca-lead { margin: 0 0 16px; font-size: 0.9rem; color: #475569; font-weight: 600; }
+.ca-text { margin: 0; font-size: 0.88rem; line-height: 1.6; color: #475569; }
+
+.ca-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+.ca-facts div { margin: 0; }
+.ca-facts dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.ca-facts dd { margin: 0; font-size: 0.92rem; font-weight: 700; }
+
+.ca-soon {
+  border-left: 3px solid #f59e0b;
+  background: #fffbeb;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 14px;
+}
+.ca-soon strong { display: block; font-size: 0.85rem; color: #92400e; margin-bottom: 6px; }
+.ca-soon .ca-text { color: #78350f; }
+
+.ca-note {
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.ca-btn {
+  margin-top: 14px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ca-btn:hover { background: #1d4ed8; }
+
+.ca-foot { font-size: 0.7rem; color: #94a3b8; margin: 0; }
+
+.ca-root button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Tražilica adrese */
+.ca-search { margin-top: 4px; }
+.ca-label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ca-search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ca-search-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+.ca-search-row input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.ca-search-row input:disabled { background: #f1f5f9; color: #94a3b8; }
+.ca-search .ca-btn { margin-top: 0; flex: 0 0 auto; }
+.ca-btn:disabled { background: #cbd5e1; cursor: default; }
+
+/* Usporedba dviju lokacija — pojavi se tek kad obje snimke postoje. */
+.ca-compare {
+  margin-top: 18px;
+  padding: 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+}
+.ca-compare-text {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #075985;
+  font-weight: 600;
+}
+.ca-btn-ghost {
+  margin-top: 0;
+  background: #fff;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+}
+.ca-btn-ghost:hover { background: #e0f2fe; }
+
+.ca-hint { display: block; margin-top: 6px; font-size: 0.72rem; color: #94a3b8; }
+.ca-error {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+/* ── Odredište „gdje gravitirate" ─────────────────────────────────────────── */
+/* Odvojeno od obrasca za adresu tankom crtom: to je DRUGO pitanje i neobavezno
+   je. Bez odvajanja se čita kao drugi obavezni redak iste pretrage. */
+.ca-gravitate {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* „(neobavezno)" mora biti vidljivo slabije od pitanja, inače polje izgleda
+   kao uvjet za pokretanje analize. */
+.ca-optional {
+  font-weight: 500;
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+/* ── Prijedlozi adresa ─────────────────────────────────────────────────────
+   Popis mora biti IZNAD karte: MapLibre crta na <canvas> koji stvara vlastiti
+   kontekst slaganja, pa padajući popis bez z-indexa nestane ispod karte čim se
+   ona pojavi na ekranu rezultata. */
+.addr-ac {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.addr-ac-input { width: 100%; }
+
+.addr-ac-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  /* Popis duži od ovoga gura gumb ispod ruba na mobitelu. */
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.addr-ac-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: #0f172a;
+  /* Duga adresa ne smije razvući popis — reže se, a puni niz stoji u title. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ista oznaka za miš i tipkovnicu: `is-active` postavlja i strelica i hover,
+   pa korisnik koji prijeđe s jednog na drugo ne izgubi mjesto. */
+.addr-ac-item.is-active { background: #e0ecff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .addr-ac-item { transition: background 120ms ease; }
+}
+
+/* Obavijest „beta verzija" — pravo po linku (Manager → Pristupni linkovi).
+   IZNAD panela, ne unutar njega: čita se prije nego kupac išta upiše. */
+.ca-beta {
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  color: #78350f;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.ca-beta-tag {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Mobitel ───────────────────────────────────────────────────────────────
+   `100vh` na mobitelu uključuje skrivenu adresnu traku, pa kratki panel
+   („Link nije važeći") stoji ispod sredine i stranica se nepotrebno kliže.
+   Preglednik bez `dvh` blok preskače i ostaje na `100vh` iz `.ca-root`. */
+@supports (min-height: 100dvh) {
+  .ca-root { min-height: 100dvh; }
+}
+
+@media (max-width: 480px) {
+  .ca-root { padding: 16px 12px; }
+  .ca-panel { padding: 20px 16px; }
+  .ca-title { font-size: 1.15rem; }
+
+  /* Polje i gumb ovdje ne stanu u redak, pa se gumb prelomi — uzak i uz lijevi
+     rub, kao zalutao. Preko cijele širine ispod polja čita se kao njegov nastavak. */
+  .ca-search-row > .addr-ac,
+  .ca-search-row > .ca-btn { flex: 1 1 100%; }
+  .ca-compare .ca-btn { width: 100%; }
+}
+
+/* ── Dodir ─────────────────────────────────────────────────────────────────
+   iOS uveća stranicu čim se fokusira polje s pismom manjim od 16 px i ne vrati
+   je — kupac nakon upisa adrese gleda odrezan panel. Gumbi dobivaju 44 px
+   (WCAG 2.5.5); miš to ne treba, pa desktop ostaje kakav je bio. */
+@media (pointer: coarse) {
+  .ca-search-row input { font-size: 1rem; padding-block: 11px; }
+  .ca-btn { min-height: 44px; }
+  .addr-ac-item { padding: 11px 10px; }
+}

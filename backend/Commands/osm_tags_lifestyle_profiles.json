@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "description": "Per-profile importance for OSM tags mapped to DreamDwell Categories.Id. Used for lifestyle weighting (UI, H3 profiles, reports).",
+  "profiles": ["family", "student", "professional"],
+  "valueLegend": {
+    "3": "+++",
+    "2": "++",
+    "1": "+",
+    "0": "~",
+    "-1": "−"
+  },
+  "groups": [
+    {
+      "title": "Javni prijevoz i mobilnost",
+      "categoryIds": [19],
+      "tags": [
+        { "tag": "public_transport=stop_position + highway=bus_stop", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "railway=station", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "railway=halt", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "railway=tram_stop", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "amenity=bus_station", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "amenity=bicycle_rental", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "amenity=bicycle_parking", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "amenity=parking", "family": 1, "student": 0, "professional": 2, "categoryIds": [18] }
+      ]
+    },
+    {
+      "title": "Obrazovanje",
+      "categoryIds": [24],
+      "tags": [
+        { "tag": "amenity=kindergarten", "family": 3, "student": -1, "professional": -1 },
+        { "tag": "amenity=school", "family": 3, "student": 0, "professional": -1 },
+        { "tag": "amenity=college", "family": 1, "student": 3, "professional": 1 },
+        { "tag": "amenity=university", "family": -1, "student": 3, "professional": 1 },
+        { "tag": "amenity=library", "family": 2, "student": 3, "professional": 2 }
+      ]
+    },
+    {
+      "title": "Trgovina i svakodnevna opskrba",
+      "categoryIds": [2, 22],
+      "tags": [
+        { "tag": "shop=supermarket", "family": 3, "student": 2, "professional": 3 },
+        { "tag": "shop=convenience", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "shop=grocery", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "shop=mall", "family": 2, "student": 2, "professional": 2 },
+        { "tag": "shop=department_store", "family": 2, "student": 2, "professional": 2 },
+        { "tag": "shop=bakery", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "shop=butcher", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "shop=clothes", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "shop=shoes", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "shop=electronics", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "shop=computer", "family": 1, "student": 2, "professional": 2 },
+        { "tag": "amenity=marketplace", "family": 2, "student": 2, "professional": 2, "categoryIds": [22] },
+        { "tag": "shop=market", "family": 2, "student": 2, "professional": 2, "categoryIds": [22] }
+      ]
+    },
+    {
+      "title": "Zdravstvo",
+      "categoryIds": [13, 16],
+      "tags": [
+        { "tag": "amenity=hospital", "family": 3, "student": 2, "professional": 3 },
+        { "tag": "amenity=clinic", "family": 3, "student": 1, "professional": 2 },
+        { "tag": "amenity=doctors", "family": 3, "student": 1, "professional": 2 },
+        { "tag": "amenity=dentist", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "amenity=pharmacy", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "healthcare=*", "family": 2, "student": 1, "professional": 2 }
+      ]
+    },
+    {
+      "title": "Zelene površine i igrališta",
+      "categoryIds": [15, 32],
+      "tags": [
+        { "tag": "leisure=park", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "leisure=garden", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "leisure=playground", "family": 3, "student": 0, "professional": 1 },
+        { "tag": "natural=wood", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "landuse=forest", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "boundary=national_park", "family": 2, "student": 1, "professional": 2, "categoryIds": [32] }
+      ]
+    },
+    {
+      "title": "Prehrana i kafići",
+      "categoryIds": [5],
+      "tags": [
+        { "tag": "amenity=restaurant", "family": 2, "student": 2, "professional": 3 },
+        { "tag": "amenity=cafe", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=fast_food", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=ice_cream", "family": 1, "student": 2, "professional": 1 }
+      ]
+    },
+    {
+      "title": "Noćni život",
+      "categoryIds": [7],
+      "tags": [
+        { "tag": "amenity=bar", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=pub", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=nightclub", "family": -1, "student": 3, "professional": 2 },
+        { "tag": "amenity=biergarten", "family": 1, "student": 2, "professional": 1 }
+      ]
+    },
+    {
+      "title": "Kultura",
+      "categoryIds": [12, 1],
+      "tags": [
+        { "tag": "tourism=museum", "family": 2, "student": 3, "professional": 2 },
+        { "tag": "historic=*", "family": 2, "student": 3, "professional": 2 },
+        { "tag": "amenity=theatre", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=cinema", "family": 1, "student": 3, "professional": 2 },
+        { "tag": "amenity=arts_centre", "family": 1, "student": 2, "professional": 2 }
+      ]
+    },
+    {
+      "title": "Sport i rekreacija",
+      "categoryIds": [9, 26],
+      "tags": [
+        { "tag": "leisure=sports_centre", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "leisure=fitness_centre", "family": 2, "student": 3, "professional": 3 },
+        { "tag": "leisure=swimming_pool", "family": 2, "student": 2, "professional": 2 },
+        { "tag": "leisure=pitch", "family": 2, "student": 2, "professional": 2 },
+        { "tag": "leisure=stadium", "family": 2, "student": 2, "professional": 2 },
+        { "tag": "sport=*", "family": 2, "student": 2, "professional": 2 }
+      ]
+    },
+    {
+      "title": "Javne i hitne službe",
+      "categoryIds": [17, 4],
+      "tags": [
+        { "tag": "amenity=police", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "amenity=fire_station", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "emergency=ambulance_station", "family": 2, "student": 1, "professional": 2 },
+        { "tag": "amenity=townhall", "family": 1, "student": 0, "professional": 2 },
+        { "tag": "office=government", "family": 1, "student": 0, "professional": 2 }
+      ]
+    },
+    {
+      "title": "Negativni / rizici",
+      "categoryIds": [20, 27, 30, 31, 34],
+      "tags": [
+        { "tag": "hazard=*", "family": 3, "student": 2, "professional": 2 },
+        { "tag": "highway=motorway", "family": 2, "student": 1, "professional": 2, "categoryIds": [27] },
+        { "tag": "landuse=landfill", "family": 3, "student": 2, "professional": 2, "categoryIds": [30] },
+        { "tag": "amenity=waste_transfer_station", "family": 3, "student": 2, "professional": 2, "categoryIds": [30] },
+        { "tag": "amenity=prison", "family": 3, "student": 2, "professional": 2, "categoryIds": [31] },
+        { "tag": "hazard=landslide", "family": 3, "student": 2, "professional": 2, "categoryIds": [20, 34] }
+      ]
+    },
+    {
+      "title": "Ostalo (niža težina)",
+      "categoryIds": [3, 4, 23, 11, 10],
+      "tags": [
+        { "tag": "amenity=atm", "family": 1, "student": 2, "professional": 2, "categoryIds": [3] },
+        { "tag": "amenity=bank", "family": 1, "student": 2, "professional": 2, "categoryIds": [3] },
+        { "tag": "amenity=post_office", "family": 1, "student": 1, "professional": 2, "categoryIds": [4] },
+        { "tag": "amenity=place_of_worship", "family": 1, "student": 0, "professional": 0, "categoryIds": [23] },
+        { "tag": "tourism=hotel", "family": -1, "student": 1, "professional": 1, "categoryIds": [11] },
+        { "tag": "shop=laundry", "family": 1, "student": 1, "professional": 1, "categoryIds": [10] },
+        { "tag": "amenity=laundry", "family": 1, "student": 1, "professional": 1, "categoryIds": [10] }
+      ]
+    },
+    {
+      "title": "Dodatne kategorije (DreamDwell)",
+      "categoryIds": [6, 8, 14, 18, 21, 25, 28, 29, 33],
+      "tags": [
+        { "tag": "amenity=community_centre", "family": 2, "student": 2, "professional": 1, "categoryIds": [6] },
+        { "tag": "amenity=social_facility", "family": 3, "student": 2, "professional": 1, "categoryIds": [6] },
+        { "tag": "tourism=information", "family": 2, "student": 3, "professional": 2, "categoryIds": [21] },
+        { "tag": "tourism=visitor_centre", "family": 2, "student": 3, "professional": 2, "categoryIds": [21] },
+        { "tag": "amenity=recycling", "family": 1, "student": 1, "professional": 1, "categoryIds": [8] },
+        { "tag": "amenity=charging_station", "family": 1, "student": 1, "professional": 2, "categoryIds": [18] },
+        { "tag": "amenity=fuel", "family": 1, "student": 0, "professional": 2, "categoryIds": [25] },
+        { "tag": "shop=hairdresser", "family": 1, "student": 2, "professional": 2, "categoryIds": [14] },
+        { "tag": "shop=beauty", "family": 1, "student": 2, "professional": 2, "categoryIds": [14] },
+        { "tag": "boundary=administrative", "family": 1, "student": 0, "professional": 1, "categoryIds": [33] }
+      ],
+      "note": "Ids 28–29 polygon/placeholder — typically no point OSM profile weights."
+    }
+  ]
+}

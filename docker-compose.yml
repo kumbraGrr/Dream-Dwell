@@ -1,0 +1,17 @@
+# =============================================================================
+# Root compose stub. Kept so scripts/tutorials that run plain `docker compose up`
+# do not bring up a half-configured Keycloak. Use one of the real compositions:
+#
+#   Local dev (full stack):
+#     docker compose -f docker-compose.local.yml up -d
+#
+#   Production (app.mapzez.com):
+#     docker compose --env-file .env.mapzez -f docker-compose.mapzez.yml up -d
+#
+#   Standalone Nominatim:
+#     docker compose -f docker-compose.nominatim.yml up -d
+#
+# This file is intentionally empty. `docker compose up` here is a no-op.
+# =============================================================================
+
+services: {}

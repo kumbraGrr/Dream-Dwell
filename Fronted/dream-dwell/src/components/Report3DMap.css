@@ -1,0 +1,109 @@
+/* 3D okolina sa sjenama u podijeljenom izvještaju. */
+
+.r3d {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  margin: 12px 0 8px;
+}
+
+.r3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  background: #f8fafc;
+}
+.r3d-title { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+.r3d-sub { font-size: 0.72rem; color: #64748b; }
+
+.r3d-canvas {
+  position: relative;
+  width: 100%;
+  height: 380px;
+}
+
+/* Uputa nestane čim čitatelj povuče — ne smeta onome tko je već shvatio. */
+.r3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.r3d-controls {
+  padding: 10px 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r3d-row { display: flex; align-items: center; gap: 10px; }
+
+.r3d-clock,
+.r3d-date {
+  flex: 0 0 92px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0f172a;
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 3px 6px;
+  text-align: center;
+}
+
+.r3d-slider { flex: 1 1 auto; accent-color: #f59e0b; min-width: 0; }
+
+.r3d-presets { flex-wrap: wrap; }
+
+.r3d-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.r3d-chip:hover { border-color: #f59e0b; color: #b45309; }
+
+.r3d-readout { font-size: 0.7rem; color: #64748b; margin-left: auto; }
+
+.r3d-note {
+  margin: 0;
+  padding: 0 12px 10px;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .r3d-canvas { height: 300px; }
+  .r3d-readout { margin-left: 0; width: 100%; }
+  /* Uputa u jednom retku šira je od karte na mobitelu i odreže se s obje
+     strane. `max-content` je drži u retku dok stane; lomi je tek uža karta. */
+  .r3d-hint {
+    white-space: normal;
+    width: max-content;
+    max-width: calc(100% - 20px);
+    text-align: center;
+  }
+}
+
+@media print {
+  /* Interaktivna karta u tisku je siva mrlja s klizačima. */
+  .r3d { display: none; }
+}

@@ -1,0 +1,529 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MarketPriceManager — list UI styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+.mpm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mpm-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mpm-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mpm-count {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+/* Filter toggle button */
+.mpm-btn-filter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 0.85rem;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  position: relative;
+}
+
+.mpm-btn-filter:hover { background: #f1f5f9; }
+
+.mpm-btn-filter--active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.mpm-btn-filter--has {
+  border-color: #f59e0b;
+}
+
+.mpm-filter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.mpm-btn-reset {
+  padding: 6px 12px;
+  border: 1.5px solid #fca5a5;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.mpm-btn-reset:hover { background: #fee2e2; }
+
+/* ── Filter panel ─────────────────────────────────────────────────────────── */
+.mpm-filter-panel {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: mpm-fadein 0.15s ease;
+}
+
+@keyframes mpm-fadein {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.mpm-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mpm-filter-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  min-width: 90px;
+  flex-shrink: 0;
+}
+
+/* Pill group (property type + gradnja) */
+.mpm-pill-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mpm-pill {
+  padding: 5px 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 0.82rem;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+
+.mpm-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+.mpm-pill--active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+/* Range inputs */
+.mpm-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mpm-range-input {
+  width: 100px;
+  padding: 6px 10px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.mpm-range-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.mpm-range-sep {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+/* Preset shortcut buttons */
+.mpm-filter-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mpm-preset {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.12s;
+  white-space: nowrap;
+}
+
+.mpm-preset--warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.mpm-preset--warn:hover { background: #fde68a; }
+
+/* ── Stats bar ────────────────────────────────────────────────────────────── */
+.mpm-stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.mpm-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mpm-stat-label {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.mpm-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.mpm-stat-value--warn {
+  color: #dc2626;
+}
+
+.mpm-stat--alert {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding: 6px 12px;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 7px;
+  font-size: 0.83rem;
+  color: #92400e;
+  font-weight: 500;
+}
+
+.mpm-stat-link {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* ── Bulk action bar ──────────────────────────────────────────────────────── */
+.mpm-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #1e293b;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  animation: mpm-fadein 0.15s ease;
+}
+
+.mpm-bulk-count {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.mpm-bulk-delete {
+  padding: 6px 16px;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.mpm-bulk-delete:hover:not(:disabled) { background: #b91c1c; }
+.mpm-bulk-delete:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.mpm-bulk-cancel {
+  padding: 6px 12px;
+  background: none;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.mpm-bulk-cancel:hover { background: #334155; color: #e2e8f0; }
+
+/* ── Empty filtered state ─────────────────────────────────────────────────── */
+.mpm-empty-filter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* ── Table wrapper ────────────────────────────────────────────────────────── */
+.mpm-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* ── Table ────────────────────────────────────────────────────────────────── */
+.mpm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  background: #fff;
+}
+
+/* Header */
+.mpm-th {
+  padding: 10px 12px;
+  background: #f1f5f9;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.mpm-th--check {
+  width: 36px;
+  text-align: center;
+}
+
+.mpm-th--actions {
+  width: 160px;
+  text-align: right;
+}
+
+.mpm-th--sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+
+.mpm-th--sortable:hover { background: #e2e8f0; }
+
+.mpm-th--sorted {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.mpm-sort-icon {
+  margin-left: 4px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+.mpm-th--sorted .mpm-sort-icon { opacity: 1; }
+
+/* Rows */
+.mpm-row {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.1s;
+}
+
+.mpm-row:last-child { border-bottom: none; }
+.mpm-row:hover { background: #f8fafc; }
+
+.mpm-row--selected { background: #eff6ff !important; }
+
+.mpm-row--suspicious {
+  background: #fff7ed;
+}
+
+.mpm-row--suspicious:hover { background: #ffedd5; }
+
+.mpm-row--suspicious.mpm-row--selected { background: #eff6ff !important; }
+
+/* Cells */
+.mpm-td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  color: #1e293b;
+}
+
+.mpm-td--check {
+  text-align: center;
+  width: 36px;
+}
+
+.mpm-td--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Courier New', monospace;
+  font-size: 0.83rem;
+}
+
+.mpm-td--date {
+  white-space: nowrap;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.mpm-td--actions {
+  text-align: right;
+}
+
+.mpm-na { color: #cbd5e1; }
+
+/* Checkbox */
+.mpm-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* ── Type badge ───────────────────────────────────────────────────────────── */
+.mpm-type-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mpm-type--stan           { background: #dbeafe; color: #1e40af; }
+.mpm-type--kuca           { background: #d1fae5; color: #065f46; }
+.mpm-type--zemljiste      { background: #fef9c3; color: #854d0e; }
+.mpm-type--poslovni_prostor { background: #f3e8ff; color: #6b21a8; }
+
+/* ── Price/m² badge ───────────────────────────────────────────────────────── */
+.mpm-ppm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+}
+
+.mpm-ppm--critical { background: #fee2e2; color: #991b1b; }
+.mpm-ppm--low      { background: #fef3c7; color: #92400e; }
+.mpm-ppm--mid      { background: #f0fdf4; color: #14532d; }
+.mpm-ppm--good     { background: #dbeafe; color: #1e3a8a; }
+.mpm-ppm--high     { background: #ede9fe; color: #4c1d95; }
+
+.mpm-warn-icon {
+  font-size: 0.75rem;
+}
+
+/* ── Build badge ──────────────────────────────────────────────────────────── */
+.mpm-build-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mpm-build--new { background: #d1fae5; color: #065f46; }
+.mpm-build--old { background: #f1f5f9; color: #475569; }
+
+/* ── Row action buttons ───────────────────────────────────────────────────── */
+.mpm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.mpm-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: background 0.12s;
+}
+
+.mpm-link-btn:hover { background: #e2e8f0; }
+
+.mpm-action-btn {
+  padding: 4px 11px;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+  white-space: nowrap;
+}
+
+.mpm-action-btn--edit {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.mpm-action-btn--edit:hover { background: #dbeafe; }
+
+.mpm-action-btn--delete {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.mpm-action-btn--delete:hover { background: #fee2e2; }

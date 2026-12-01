@@ -1,0 +1,34 @@
+# Standalone Nominatim 5.3 (mediagis) — use with:
+#   docker compose -f docker-compose.nominatim.yml up -d
+# API: http://localhost:8080/
+# If "port already allocated": stop whatever uses 8080, or docker rm -f nominatim_53
+# PG data: named volume (avoids "cluster is owned by user id 101" on Windows bind mounts).
+# Optional bind mount instead: ./data/nominatim:/var/lib/postgresql/16/main — use an EMPTY folder only.
+services:
+  nominatim:
+    image: mediagis/nominatim:5.3
+    container_name: nominatim_53
+    restart: unless-stopped
+    shm_size: 1gb
+    ports:
+      - "8080:8080"
+    environment:
+      # mediagis start.sh uses `sudo -E -u nominatim gunicorn`; -E keeps root's HOME=/root, so Gunicorn 25+
+      # tries to create ~/.gunicorn under /root and fails with Permission denied. Point HOME at nominatim.
+      HOME: /home/nominatim
+      PBF_URL: https://download.geofabrik.de/europe/croatia-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/europe/croatia-updates/
+      # Without UPDATE_MODE, mediagis start.sh skips replication (default none).
+      UPDATE_MODE: continuous
+      # Geofabrik publishes Croatia diffs daily; Nominatim uses this for replication timing.
+      REPLICATION_UPDATE_INTERVAL: 86400
+      # Seconds to wait when caught up / no new diffs yet — weekly cadence (7 * 24 * 3600).
+      REPLICATION_RECHECK_INTERVAL: 604800
+      THREADS: 2
+    volumes:
+      - nominatim_pg16:/var/lib/postgresql/16/main
+
+volumes:
+  nominatim_pg16:
+    # Stable name prevents a fresh Croatia import when the Compose project name changes.
+    name: proj_nominatim_pg16

@@ -1,0 +1,5 @@
+requests
+beautifulsoup4
+fake-useragent
+# geopy — više se ne koristi (Nominatim se zove izravno preko requests)
+psycopg2-binary

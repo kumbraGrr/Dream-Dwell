@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pvlib
+pandas
+numpy
+requests
+shapely
+trimesh
+rtree

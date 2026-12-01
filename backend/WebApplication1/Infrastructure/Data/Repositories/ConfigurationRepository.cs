@@ -1,0 +1,234 @@
+using Core.Infrastructure.Data.Models;
+using Core.Infrastructure.Repositories.Generic;
+using Infrastructure.Data.Database;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure.Data.Repositories;
+public class ConfigurationRepository : IConfigurationRepository
+{
+    protected readonly DreamDwellContext _context;
+
+    public ConfigurationRepository(
+        DreamDwellContext context)
+    {
+
+        _context = context;
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTyped()
+    {
+        return await _context.Configuration
+            .ToListAsync();
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTypedPoints()
+    {
+        return await _context.Configuration
+            .Where(x => x.GeomType == "Point")
+            .ToListAsync();
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTypedPolygonPoints()
+    {
+        return await _context.Configuration
+            .Where(x => x.GeomType == "PolygonPoint")
+            .ToListAsync();
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTypedLines()
+    {
+        return await _context.Configuration
+            .Where(x => x.GeomType == "LineString")
+            .ToListAsync();
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTypedPolygons()
+    {
+        return await _context.Configuration
+            .Where(x => x.GeomType == "Polygon")
+            .ToListAsync();
+    }
+
+    public async Task<ConfigurationModel?> GetTypedById(int id)
+    {
+        return await _context.Configuration
+            .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<ConfigurationModel> AddTyped(ConfigurationModel config)
+    {
+        _context.Configuration.Add(config);
+        await _context.SaveChangesAsync();
+        return config;
+    }
+
+    public async Task<ConfigurationModel?>
+    UpdateTyped(int id, ConfigurationModel config)
+    {
+        var existing = await _context.Configuration.FindAsync(id);
+        if (existing == null)
+            return null;
+
+        // Update only the properties that should be changed (excluding Id)
+        existing.TableName = config.TableName;
+        existing.UserFriendlyName = config.UserFriendlyName;
+        existing.TypeColumn = config.TypeColumn;
+        existing.ColumnNames = config.ColumnNames;
+        existing.ColumnDisplayNames = config.ColumnDisplayNames;
+        existing.GeomType = config.GeomType;
+        existing.TypeValues = config.TypeValues;
+        existing.Color = config.Color;
+        existing.ShowToClient = config.ShowToClient;
+        existing.IncludeInTotals = config.IncludeInTotals;
+        existing.IsInformationOnly = config.IsInformationOnly;
+        // Preserve null — it means "inherit the category-level default"; coercing to
+        // false would silently override the category setting with an explicit value.
+        existing.OnlyCountWhenContainsLocation = config.OnlyCountWhenContainsLocation;
+        existing.AnalysisRadiusMeters = config.AnalysisRadiusMeters;
+        existing.NoteWhenContainsLocation = config.NoteWhenContainsLocation;
+        existing.NoteWhenNotContainsLocation = config.NoteWhenNotContainsLocation;
+        existing.OverridesGenericFclasses = config.OverridesGenericFclasses;
+        existing.AllowMultipleContaining = config.AllowMultipleContaining;
+
+        // Update foreign key relationships
+        existing.IconId = config.IconId;
+        existing.CategoryId = config.CategoryId;
+
+        await _context.SaveChangesAsync();
+        return existing;
+    }
+
+    public async Task<bool> DeleteTyped(int id)
+    {
+        var existing = await _context.Configuration.FindAsync(id);
+        if (existing == null)
+            return false;
+
+        _context.Configuration.Remove(existing);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<List<Icons>> GetAllIcons()
+    {
+        return await _context.Icons.ToListAsync();
+    }
+
+    public async Task<List<Categories>> GetAllCategories()
+    {
+        return await _context.Categories.ToListAsync();
+    }
+
+    public async Task<Icons> AddIcon(Icons icon)
+    {
+        _context.Icons.Add(icon);
+        await _context.SaveChangesAsync();
+        return icon;
+    }
+
+    public async Task<Icons?> UpdateIcon(int id, Icons icon)
+    {
+        var existing = await _context.Icons.FindAsync(id);
+        if (existing == null)
+            return null;
+        existing.Image = icon.Image;
+        await _context.SaveChangesAsync();
+        return existing;
+    }
+
+    public async Task<bool> DeleteIcon(int id)
+    {
+        var existing = await _context.Icons.FindAsync(id);
+        if (existing == null)
+            return false;
+        _context.Icons.Remove(existing);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<Categories> AddCategory(Categories category)
+    {
+        // Ensure Id is 0 so EF Core knows it should be generated by the database
+        // With ValueGeneratedOnAdd() configuration, EF Core will exclude Id from INSERT
+        category.Id = 0;
+        
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync();
+        return category;
+    }
+
+    public async Task<Categories?> UpdateCategory(int id, Categories category)
+    {
+        var existing = await _context.Categories.FindAsync(id);
+        if (existing == null)
+            return null;
+
+        ApplyCategoryUpdate(existing, category);
+        await _context.SaveChangesAsync();
+        return existing;
+    }
+
+    private static void ApplyCategoryUpdate(Categories existing, Categories category)
+    {
+        existing.Name = category.Name;
+        existing.UserFriendlyName = category.UserFriendlyName;
+        existing.Section = category.Section;
+        existing.SemanticTags = category.SemanticTags;
+        existing.DefaultWeight = category.DefaultWeight;
+        existing.CountWeight = category.CountWeight;
+        existing.DistanceWeight = category.DistanceWeight;
+        existing.NoPresentWeight = category.NoPresentWeight;
+        existing.IsNegative = category.IsNegative;
+        existing.OnlyCountWhenContainsLocation = category.OnlyCountWhenContainsLocation;
+        existing.NoteWhenContainsLocation = category.NoteWhenContainsLocation;
+        existing.NoteWhenNotContainsLocation = category.NoteWhenNotContainsLocation;
+        existing.UseAreaScoring = category.UseAreaScoring;
+        existing.MaxExpectedArea = category.MaxExpectedArea;
+        existing.DistanceDecayFactorKm = category.DistanceDecayFactorKm;
+        existing.CountSaturationK = category.CountSaturationK;
+        existing.TotalScoreWeight = category.TotalScoreWeight;
+        existing.TopNPois = category.TopNPois;
+        existing.ReferenceAccessibilityA = category.ReferenceAccessibilityA;
+
+        // Kolona se ZOVE „Negative…", ali je aktivni bodovatelj čita za SVE
+        // kategorije: `ScienceBasedScoring.ResolveParams` uzima
+        //     maxKm = cat.NegativeImpactMaxDistanceKm ?? fallback.MaxDistanceKm
+        // bez ikakve provjere `IsNegative`. Prijašnji redak je vrijednost
+        // pozitivnih kategorija brisao pri svakom spremanju — operater je mogao
+        // upisati domet i nikad ga postaviti; uvijek se koristio ugrađeni
+        // fallback iz koda.
+        //
+        // Dva mjesta koja doista vrijede samo za hazard
+        // (`ScienceBasedScoring.NegativeImpactApplies` i `ScoreController`
+        // negativeMaxKm) sama provjeravaju `IsNegative`, pa spremljena
+        // vrijednost na pozitivnoj kategoriji ondje ne može ništa pokrenuti.
+        existing.NegativeImpactMaxDistanceKm = category.NegativeImpactMaxDistanceKm;
+
+        // Bez ovog retka je zastavica bila SAMO ZA ČITANJE: GET ju je vraćao,
+        // Manager bi prikazao kvačicu, spremanje bi tiho vratilo staro stanje.
+        // Isti oblik kvara kao `NoPresentWeight` — kontrola koja izgleda da radi.
+        existing.PenalizeAbsence = category.PenalizeAbsence;
+
+        // Isto pravilo: bez ovog retka kvačica „Prikaži u izvještaju" u
+        // Manageru tiho se vraća na staro stanje.
+        existing.ShowInReport = category.ShowInReport;
+    }
+
+    public async Task<bool> DeleteCategory(int id)
+    {
+        var existing = await _context.Categories.FindAsync(id);
+        if (existing == null)
+            return false;
+
+        _context.Categories.Remove(existing);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<List<ConfigurationModel>> GetAllTypedAreas()
+    {
+        return await _context.Configuration
+            .Where(x => x.GeomType == "Polygon")
+            .ToListAsync();
+    }
+}

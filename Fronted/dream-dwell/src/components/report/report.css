@@ -1,0 +1,1146 @@
+/**
+ * Prikazna pravila zajedničkih izvještajnih komponenti (`src/components/report/`).
+ *
+ * ZAŠTO POSTOJI, IAKO ISTA PRAVILA IMA I SharedReportView.css
+ * ──────────────────────────────────────────────────────────
+ * Komponente iz ove mape crta i `/report/:id` i kupčeva `/analiza`. Da su
+ * pravila ostala samo u `SharedReportView.css`, kupčeva bi stranica morala
+ * uvući cijeli stilski list javnog izvještaja — zajedno s rasporedom stranice,
+ * naslovnicom i ispisom — da bi dobila jednu tablicu.
+ *
+ * Selektori su NAMJERNO isti (`sr-*`) i vrijednosti prepisane doslovno: tako
+ * javni izvještaj izgleda točno kao prije ove izmjene, a nijedan `sr-*` blok u
+ * `SharedReportView.css` nije trebalo dirati (rezanje pravila iz datoteke s
+ * `@media print` blokovima bez vizualne provjere nije rizik koji se isplati).
+ *
+ * CIJENA, IZRIČITO: ista pravila stoje na dva mjesta i mogu se raziću.
+ * Zato `report.purity.test.js` uspoređuje ova dva popisa i pada ako se
+ * razlikuju. Kad se ekstrakcija dovrši, ovi blokovi izlaze iz
+ * `SharedReportView.css`, a on ih dobiva `@import`-om odavde.
+ */
+
+.sr-subsection {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e8ecf1;
+}
+
+.sr-subsection:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.sr-subsection-title {
+  margin: 0 0 12px 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: -0.01em;
+}
+
+.sr-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.sr-list-pros {
+  margin: 0;
+  padding-left: 18px;
+  color: #166534;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.sr-list-cons {
+  margin: 0;
+  padding-left: 18px;
+  color: #991b1b;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.sr-list-plain {
+  margin: 0;
+  padding-left: 18px;
+  color: #334155;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.sr-subheading-good {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #15803d;
+  margin-bottom: 8px;
+}
+
+.sr-subheading-bad {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #b91c1c;
+  margin-bottom: 8px;
+}
+
+.sr-score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.sr-score-item {
+  padding: 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.sr-score-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.sr-score-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sr-negative-badge {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sr-score-bar {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.sr-score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.sr-score-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sr-table-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.sr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.sr-table thead tr {
+  background: #f1f5f9;
+}
+
+.sr-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-weight: 600;
+  color: #334155;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.sr-table td {
+  padding: 10px 14px;
+  color: #374151;
+  vertical-align: top;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.sr-table tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.sr-table tbody tr:hover {
+  background: #f0f4ff;
+}
+
+.sr-body-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.sr-body-muted {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #64748b;
+  font-style: italic;
+}
+
+.sr-solar-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 118px;
+  margin: 12px 0 10px;
+}
+
+.sr-solar-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; height: 100%;
+}
+
+.sr-solar-val { font-size: 0.62rem; color: #94a3b8; margin-bottom: 2px;
+}
+
+.sr-solar-track { flex: 1 1 auto; width: 100%; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: 3px;
+}
+
+.sr-solar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+
+.sr-solar-lbl { font-size: 0.65rem; color: #64748b; margin-top: 3px;
+}
+
+/* ── Karta za čitanje (ReadOnlyMap) ──────────────────────────────────────── */
+/* Nova pravila, bez para u SharedReportView.css — ondje karta ovog oblika ne
+   postoji. Test razilaženja ih zato preskače (uspoređuje samo selektore koji
+   postoje na oba mjesta). */
+.ro-map-wrap {
+  margin-top: 4px;
+}
+
+
+/* ── Analizirana adresa ────────────────────────────────────────────────────
+   Prije: krug 16 px, `#2563eb` — ista boja kao `CATEGORY_COLORS[0]`, dakle
+   nerazlučiv od prve kategorije POI-ja. Sada se razlikuje oblikom, aureolom i
+   natpisom; boja je namjerno IZVAN palete kategorija (`#111827`), pa je nijedan
+   sadržaj ne može slučajno dobiti. */
+.ro-map-subject {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Klik pripada onome ispod: oznaka ne smije pojesti klik na POI ili poligon
+     koji leži pod njom. */
+  pointer-events: none;
+}
+
+.ro-map-subject-pin {
+  width: 22px;
+  height: 22px;
+  background: #111827;
+  border: 3px solid #fff;
+  /* Kap: tri okrugla ugla i jedan šiljat, zarotirana da šiljak gleda dolje. */
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ro-map-subject-halo {
+  position: absolute;
+  top: -7px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.10);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.25);
+}
+
+.ro-map-subject-label {
+  margin-top: 4px;
+  max-width: 190px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Oblačić sadržaja — tri retka: ime, kategorija, udaljenost. Namjerno usko
+   (max 220 px): oblačić pokriva kartu i svaki dodatni centimetar sirine
+   zakloni upravo ono što je kupac došao vidjeti. Zadani maplibre styling
+   ima i pretijesnu ispunu — s tim da .ro-map-popup koristi desetinku manje. */
+
+.ro-map-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 220px;
+}
+
+.ro-map-popup-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Točka u boji kategorije uz ime — veza s legendom i slojem na karti. */
+.ro-map-popup-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ro-map-popup-cat {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+/* „zračno 320 m od adrese" — sitno i prigušeno: podatak uz ime, ne suparnik. */
+.ro-map-popup-dist {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* Odnos podloge prema lokaciji u popupu — „lokacija je unutar" / „150 m". */
+.ro-map-popup-relation {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* „150 m" u legendi: kontekst, ne činjenica o adresi (BLOK B). */
+.ro-map-relation {
+  color: #64748b;
+}
+
+.ro-map-relation-context {
+  font-style: italic;
+}
+
+
+
+.ro-map-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px #cbd5e1;
+}
+
+.ro-map-count {
+  color: #94a3b8;
+}
+
+/* Zona u legendi je površina, ne točka — kvadratić je razlikuje od sadržaja. */
+.ro-map-swatch-area {
+  border-radius: 2px;
+  opacity: 0.75;
+}
+
+/* ── Prekidači slojeva ────────────────────────────────────────────────────── */
+/* Kupčeva karta ima prekidače jer je gledanje: sakriti sloj koji smeta nije
+   uređivanje, ništa se ne sprema i ništa ne ostaje kad kupac ode. */
+
+
+
+/* Uključen sloj mora biti očito uključen i bez boje — samo obrub ne bi bio
+   dovoljan nekome tko boje slabije razlikuje. */
+
+/* ── Izbor podloge ────────────────────────────────────────────────────────── */
+/* Drugi red i drugi oblik gumba nego prekidači slojeva: pravokutnici u
+   zajedničkom okviru čitaju se kao „odaberi JEDNU", a pilule kao „upali ili
+   ugasi svaku". Bez te razlike bi kupac pokušao uključiti satelit UZ kartu. */
+
+
+
+/* Odabrana podloga je bijela ploha na sivoj traci — razliku nosi i oblik, ne
+   samo boja. */
+
+/* ── Osunčanost po katu i strani ──────────────────────────────────────────── */
+.ro-sun { margin-top: 12px; }
+
+.ro-sun-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.ro-sun-floor { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: #475569; }
+.ro-sun-floor select { font-size: 0.8125rem; padding: 3px 6px; border-radius: 6px; border: 1px solid #cbd5e1; }
+
+.ro-sun-facades { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ro-sun-label { font-size: 0.8125rem; color: #475569; }
+.ro-sun-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.ro-sun-chip {
+  font-size: 0.75rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.ro-sun-chip-on { background: #f59e0b; border-color: #f59e0b; color: #fff; font-weight: 600; }
+
+.ro-sun-headline { margin: 0 0 4px; font-size: 0.875rem; color: #334155; }
+
+/* Sati za mjesec odabran na 3D karti — uz godišnji prosjek, ne umjesto njega.
+   Isti mjesec je istaknut i u grafikonu, da se vidi odakle je brojka. */
+.ro-sun-month { margin: 0 0 4px; font-size: 0.8125rem; color: #475569; }
+.ro-sun .ro-sun-col-on .sr-solar-fill { background: linear-gradient(180deg, #f97316, #c2410c); }
+.ro-sun .ro-sun-col-on .sr-solar-val,
+.ro-sun .ro-sun-col-on .sr-solar-lbl { color: #9a3412; font-weight: 700; }
+
+/* ── Pozicija u širem kontekstu i izvori ──────────────────────────────────── */
+/* Prepisano iz SharedReportView.css; `report.purity.test.js` uspoređuje oba
+   popisa i pada ako se razidju. */
+.sr-percentile-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.sr-disclaimer-text p {
+  margin: 0 0 10px 0;
+  font-size: 0.8125rem;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.sr-disclaimer-text p:last-child {
+  margin-bottom: 0;
+}
+
+.sr-disclaimer-note {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px dashed #cbd5e1;
+}
+
+.sr-disclaimer-note p {
+  margin: 0 0 8px 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.55;
+}
+
+/* ── Legenda kao prekidač ──────────────────────────────────────────────────
+   Legenda je dosad objašnjavala boje i šutjela. Sada svaka kategorija pali i
+   gasi svoj sloj — traženo „po kategorijama da se moze paliti/gasiti".
+   Gumb, ne klik na `<li>`, zbog tipkovnice i čitača ekrana. */
+
+
+
+
+
+/* Ugašena kategorija OSTAJE u legendi — to je jedino mjesto s kojeg se pali
+   natrag. Prigušuje se, ne skriva. Precrtavanje uz prigušenje: sama
+   prozirnost se na maloj legendi teško razabire. */
+
+
+/* ── Popis slojeva ─────────────────────────────────────────────────────────
+   JEDAN popis umjesto dvije kontrole. Prije su iznad karte stajala četiri
+   gumba u traci, a ispod nje legenda koja je naknadno dobila prekidače po
+   kategoriji — dvije skupine prekidača različitog izgleda za istu vrstu posla.
+   Redak je sada svugdje isti: kvačica, boja, ime, broj. */
+
+
+
+
+
+
+/* Isti raspored za skupni redak i redak kategorije — to je cijela poanta
+   spajanja: oko ne mora učiti dva obrasca. */
+
+
+
+
+
+
+
+/* Broj desno, u vlastitom stupcu: tako se stupac čita odozgo prema dolje
+   umjesto da se traži u zagradi na kraju svakog retka. */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KARTA — sučelje
+   ═══════════════════════════════════════════════════════════════════════════
+   Sve mjere i boje stoje kao tokeni na `.ro-map-wrap`, pa se cijelo sučelje
+   karte ugađa s jednog mjesta umjesto da se ista siva ponovi na dvanaest.
+   Namjerno lokalno, ne globalno: kupčeva karta ima svoju gustoću i ne smije
+   povući za sobom ostatak izvještaja. */
+.ro-map-wrap {
+  --ro-ink: #0f172a;
+  --ro-ink-soft: #64748b;
+  --ro-line: #e5e9f0;
+  --ro-line-soft: #f1f5f9;
+  --ro-surface: #ffffff;
+  --ro-hover: #f6f8fc;
+  --ro-accent: #2563eb;
+  --ro-radius: 12px;
+  --ro-radius-sm: 8px;
+  --ro-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.07);
+  --ro-shadow-float: 0 1px 3px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.ro-map {
+  position: relative;         /* nosi plutajuću kontrolu podloge */
+  width: 100%;
+  /* Visina dolazi iz varijable na omotaču, ne iz inline stila: inline bi
+     nadjačao pravilo za široki zaslon (v. blok na kraju datoteke).
+     `--ro-map-h-base` postavlja `ReadOnlyMap` iz propa `height`; rezerva 380 px
+     je za slučaj da netko `.ro-map` upotrijebi izvan komponente. */
+  height: var(--ro-map-h, var(--ro-map-h-base, 380px));
+  border-radius: var(--ro-radius);
+  overflow: hidden;
+  border: 1px solid var(--ro-line);
+  box-shadow: var(--ro-shadow);
+}
+
+/* ── Cijeli zaslon obuhvaća OMOTAČ (karta + popis slojeva) ──────────────────
+   `FullscreenControl` cilja `containerId` omotača; dok omotač nosi
+   :fullscreen, karta raste na sav prostor (njezin inline `height` je za
+   flex item nadjačan `flex-basis: 0`), a popis slojeva se ograniči na 40 vh
+   — bez toga bi dvadeset redaka pojelo pola ekrana. Pozadina je boja
+   stranice, da rubovi oko kraćeg popisa ne crne. */
+.ro-map-wrap:fullscreen {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background: #f8fafc;
+  overflow: auto;
+}
+
+.ro-map-wrap:-webkit-full-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background: #f8fafc;
+  overflow: auto;
+}
+
+/* ⚠ PREFIKSIRANI SELEKTOR STOJI U VLASTITOM PRAVILU, NE U POPISU S ZAREZOM.
+   Po specifikaciji jedan nepoznat selektor u popisu obara CIJELO pravilo — pa
+   bi preglednik koji ne zna `:-webkit-full-screen` odbacio i neprefiksirani
+   dio, koji bi inače radio. Razdvojeno se gubi samo nepoznati. Cijena je
+   ponovljena deklaracija; nagrada je da kvar ne može biti tih. */
+.ro-map-wrap:fullscreen .ro-map {
+  flex: 1 1 0%;
+  min-height: 0;
+  border-radius: var(--ro-radius);
+}
+
+.ro-map-wrap:-webkit-full-screen .ro-map {
+  flex: 1 1 0%;
+  min-height: 0;
+  border-radius: var(--ro-radius);
+}
+
+.ro-map-wrap:fullscreen .ro-layers {
+  max-height: 40vh;
+  margin-top: 10px;
+}
+
+.ro-map-wrap:-webkit-full-screen .ro-layers {
+  max-height: 40vh;
+  margin-top: 10px;
+}
+
+/* ── Podloga: plutajuća pilula na karti ────────────────────────────────────
+   Ondje je korisnik traži — u svakom kartografskom alatu izbor podloge stoji
+   NA karti. Prije je bio red gumba iznad, koji se čitao kao još jedna traka
+   prekidača i miješao s biranjem slojeva. */
+.ro-basemaps {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--ro-shadow-float);
+  /* Pet podloga ne stane u jedan red na mobitelu; pilula se tada vodoravno
+     pomiče umjesto da prekrije kontrole u desnom kutu. */
+  max-width: calc(100% - 64px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ro-basemaps::-webkit-scrollbar { display: none; }
+
+/* 3D teren — zasebna pilula ispod podloga: podloga je IZBOR jednog od više
+   (radiogroup), teren je prekidač, pa ne smiju dijeliti istu grupu. */
+.ro-terrain-btn {
+  position: absolute;
+  top: 46px;
+  left: 10px;
+  z-index: 2;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ro-ink-soft);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--ro-shadow-float);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ro-terrain-btn.is-on {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.ro-basemap-btn {
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ro-ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ro-basemap-btn:hover { color: var(--ro-ink); background: var(--ro-hover); }
+
+.ro-basemap-btn.is-on {
+  background: var(--ro-ink);
+  color: #fff;
+}
+
+.ro-basemap-btn:focus-visible {
+  outline: 2px solid var(--ro-accent);
+  outline-offset: 1px;
+}
+
+/* ── Popis slojeva ─────────────────────────────────────────────────────────
+   Kartica, ne goli popis: karta i slojevi su jedna cjelina, pa dijele obrub i
+   sjenu. Zaglavlje ostaje na vrhu pri klizanju — kod dvadeset kategorija se
+   inače „Prikaži sve" izgubi izvan vidnog polja. */
+.ro-layers {
+  margin-top: 10px;
+  border: 1px solid var(--ro-line);
+  border-radius: var(--ro-radius);
+  background: var(--ro-surface);
+  box-shadow: var(--ro-shadow);
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ro-layers-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--ro-surface);
+  border-bottom: 1px solid var(--ro-line-soft);
+}
+
+.ro-layers-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ro-ink);
+  letter-spacing: -0.01em;
+}
+
+.ro-map-legend-actions { display: flex; gap: 6px; }
+
+.ro-map-legend-action {
+  border: 1px solid var(--ro-line);
+  background: var(--ro-surface);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ro-ink-soft);
+  cursor: pointer;
+}
+
+.ro-map-legend-action:hover:not(:disabled) {
+  color: var(--ro-ink);
+  border-color: #cbd5e1;
+  background: var(--ro-hover);
+}
+
+.ro-map-legend-action:disabled { opacity: 0.4; cursor: default; }
+
+.ro-layers-section { padding: 6px 0; }
+.ro-layers-section + .ro-layers-section { border-top: 1px solid var(--ro-line-soft); }
+
+.ro-layers-section-title {
+  padding: 4px 12px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.ro-layers .ro-map-legend { margin: 0; padding: 0; list-style: none; }
+.ro-layers .ro-map-legend li { margin: 0; }
+
+/* Jedan raspored za skupni redak i redak kategorije — to je cijela poanta
+   spajanja dviju kontrola u jednu: oko ne mora učiti dva obrasca. */
+.ro-layers-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ro-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ro-layers-static { cursor: default; }
+button.ro-layers-row:hover { background: var(--ro-hover); }
+
+.ro-layers-row:focus-visible {
+  outline: 2px solid var(--ro-accent);
+  outline-offset: -2px;
+  border-radius: var(--ro-radius-sm);
+}
+
+.ro-layers-group { font-weight: 650; }
+
+/* ── Kvačica ───────────────────────────────────────────────────────────────
+   Prije su ovdje stajali znakovi ☑/☐. Izgledali su različito u svakom
+   pregledniku (a na dijelu Androida su emoji u boji), veličina se nije dala
+   uskladiti s tekstom, i nisu se dali obojiti. Ovo je nacrtan okvir: jednak
+   svugdje i ugađa se tokenima. */
+.ro-check,
+.ro-check-spacer {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+}
+
+.ro-check {
+  position: relative;
+  border: 1.5px solid #cbd5e1;
+  background: var(--ro-surface);
+}
+
+.ro-check.is-on {
+  background: var(--ro-accent);
+  border-color: var(--ro-accent);
+}
+
+/* Kvačica se crta iz dva ruba okvira zarotirana za 45° — bez slike i fonta. */
+.ro-check.is-on::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+button.ro-layers-row:hover .ro-check:not(.is-on) { border-color: #94a3b8; }
+
+.ro-layers-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Broj desno, u vlastitom stupcu s jednakom širinom znamenki: stupac se čita
+   odozgo prema dolje umjesto da se traži u zagradi na kraju retka. */
+.ro-layers .ro-map-count {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--ro-ink-soft);
+  font-size: 0.75rem;
+}
+
+.ro-layers .ro-map-relation {
+  flex: 0 0 auto;
+  font-size: 0.6875rem;
+  color: var(--ro-ink-soft);
+}
+
+/* Ugašeno OSTAJE u popisu — to je jedino mjesto s kojeg se pali natrag.
+   Prigušuje se, ne skriva; precrtavanje jer se sama prozirnost na maloj
+   tipografiji teško razabire. */
+.ro-layers-row.is-off,
+.ro-layers .ro-map-legend li.is-off { opacity: 0.5; }
+.ro-layers .ro-map-legend li.is-off .ro-layers-label { text-decoration: line-through; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ro-layers-row,
+  .ro-basemap-btn,
+  .ro-check { transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
+}
+
+/* ── Okvir oblačića ────────────────────────────────────────────────────────
+   Sadržaj oblačića je već složen (ime / kategorija / udaljenost); ovo je samo
+   posuda. Zadani maplibre okvir je oštar pravokutnik s tankom sjenom i sitnim
+   „×" u kutu — uz zaobljenu karticu karte izgleda kao tuđi element. */
+.ro-map .maplibregl-popup-content {
+  padding: 10px 12px;
+  border-radius: var(--ro-radius-sm);
+  border: 1px solid var(--ro-line);
+  box-shadow: var(--ro-shadow-float);
+}
+
+/* Vrh oblačića mora biti iste boje kao ispuna, inače se na zaobljenom rubu
+   vidi kao siva iglica. */
+.ro-map .maplibregl-popup-tip { border-top-color: var(--ro-surface); }
+
+.ro-map .maplibregl-popup-close-button {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--ro-ink-soft);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.ro-map .maplibregl-popup-close-button:hover {
+  background: var(--ro-hover);
+  color: var(--ro-ink);
+}
+
+/* Maplibreove kontrole (zum, kompas, cijeli zaslon) da se slažu s pilulom
+   podloge — inače na istoj karti stoje dva različita jezika gumba. */
+.ro-map .maplibregl-ctrl-group {
+  border-radius: var(--ro-radius-sm);
+  box-shadow: var(--ro-shadow-float);
+  border: 0;
+}
+
+/* ══ ŠIROK ZASLON: POPIS SLOJEVA UZ KARTU, NE ISPOD NJE ═════════════════════
+   Zadatak 2 iz `ZADACI-karta-ux.md`, i druga polovica točke 3.4 plana
+   „karta, oblačići i slojevi" — prva je bila izvedena, ova nije.
+
+   Zatečeno: popis je UVIJEK ispod karte. Na desktopu je to karta visoka 380 px,
+   ispod nje uski stupac koji se skrola, a s obje strane prazan prostor — kupac
+   gleda kartu i popis naizmjence, iako popis nosi brojeve zbog kojih se u njega
+   i gleda.
+
+   ⚠ VISINA POPISA JE `--ro-map-h`, NE FIKSNI BROJ. Varijablu postavlja
+   `ReadOnlyMap` iz propa `height`, istog kojim postavlja i visinu karte. Da
+   ovdje stoji `380px`, broj bi postojao na dva mjesta i razišao bi se prvom
+   izmjenom visine u `CustomerResultScreen`.
+
+   ⚠ Blok stoji NA KRAJU datoteke, iza pravila za cijeli zaslon, i to je nužno:
+   `.ro-map-wrap:fullscreen` ovdje ima ISTU specifičnost kao ono gore, pa
+   odlučuje redoslijed. Premjestiš li blok iznad, cijeli zaslon na širokom
+   zaslonu ostane u jednom stupcu. */
+@media (min-width: 900px) {
+  .ro-map-wrap {
+    /* Karta prestaje biti sličica: 380 px je mjera za mobitel, a na 1600 px
+       zauzima manje od četvrtine visine prozora. Prop ostaje DONJA granica —
+       pozivatelj koji izričito traži nižu kartu je i dobije. */
+    --ro-map-h: max(var(--ro-map-h-base, 380px), 52vh);
+
+    display: grid;
+    /* Popis je fiksne širine, karta uzima ostatak: redak popisa ima ime,
+       brojku i kvačicu i ne dobiva ništa time što je širi, a karta dobiva. */
+    grid-template-columns: minmax(0, 1fr) 288px;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .ro-map-wrap > .ro-layers {
+    /* `margin-top` je za slaganje ISPOD karte; uz nju bi gurnuo popis niže od
+       gornjeg ruba karte. */
+    margin-top: 0;
+    max-height: var(--ro-map-h, 380px);
+  }
+
+  /* Cijeli zaslon na širokom zaslonu ostaje u dva stupca — inače prijelaz u
+     cijeli zaslon PRESLOŽI ekran (karta gore, popis dolje) i izgleda kao da je
+     kliknuto nešto drugo. Karta i popis tada uzimaju punu visinu, jer je
+     `--ro-map-h` mjera za stranicu, ne za zaslon. */
+  .ro-map-wrap:fullscreen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 288px;
+    grid-template-rows: 100%;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .ro-map-wrap:-webkit-full-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 288px;
+    grid-template-rows: 100%;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  /* U cijelom zaslonu je mjera ZASLON, a ne visina sa stranice. */
+  .ro-map-wrap:fullscreen > .ro-map { height: auto; min-height: 0; }
+  .ro-map-wrap:-webkit-full-screen > .ro-map { height: auto; min-height: 0; }
+
+  .ro-map-wrap:fullscreen > .ro-layers { max-height: none; min-height: 0; }
+  .ro-map-wrap:-webkit-full-screen > .ro-layers { max-height: none; min-height: 0; }
+}
+
+/* Pojas dosega (5/10/15 min) je PODREĐEN svom načinu kretanja — uvučen i
+   lakšeg pisma, da se na prvi pogled vidi što je grupa a što stavka u njoj.
+   Bez uvlake bi šest redaka „Doseg pješice / Pješice 5 min / Pješice 10 min…"
+   izgledalo kao šest ravnopravnih slojeva. */
+.ro-layers-band {
+  padding-left: 30px;
+  font-weight: 500;
+}
+
+/* ── Grafikoni izvještaja (ReportBarChart, PriceRangeChart) ───────────────── */
+/* Nova pravila, samo ovdje (`rc-*`) — test razilaženja ih preskače jer u
+   SharedReportView.css nemaju para. Opis grafikona dolazi iz
+   `utils/reportCharts.js`; ovo je samo izgled. */
+.rc-chart {
+  margin: 4px 0 16px;
+  padding: 0;
+}
+
+.rc-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.rc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.75rem;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.rc-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+.rc-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rc-rows { display: flex; flex-direction: column; gap: 8px; }
+
+.rc-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 34%) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.rc-label {
+  font-size: 0.8125rem;
+  color: #334155;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.rc-group { display: flex; flex-direction: column; gap: 3px; }
+
+.rc-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.rc-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 10px;
+  background: #f1f5f9;
+  border-radius: 0 4px 4px 0;
+}
+
+.rc-chart-grouped .rc-track { height: 8px; }
+
+.rc-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 4px 4px 0;
+  min-width: 2px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Uži doseg leži preko šireg; bijeli rub od 2 px odvaja ih i bez boje. */
+.rc-bar-inner { box-shadow: 2px 0 0 #fff; }
+
+/* Stalna širina = sve trake dijele istu os. */
+.rc-value {
+  flex: 0 0 3em;
+  font-size: 0.75rem;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rc-chart-grouped .rc-value { flex-basis: 6.5em; }
+
+.rc-caption {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.rc-range { position: relative; padding: 26px 0 34px; }
+
+.rc-range-mid {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.rc-range-track {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rc-range-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rc-range-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rc-range-ends { position: relative; height: 0; }
+
+.rc-range-end {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  color: #334155;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-range-end-high { transform: translateX(-100%); text-align: right; }
+
+.rc-range-k { font-size: 0.6875rem; color: #64748b; font-weight: 500; }
+
+@media (max-width: 520px) {
+  .rc-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+}
+
+/* Ključni nalazi (KeyFindings) — tablica sa naslovnice Worda/PDF-a: oznaka
+   lijevo (navy, podebljano), rečenica desno, tanke vodoravne crte. Samo ovdje
+   (nema para u SharedReportView.css), pa je provjera razilaženja ne gleda. */
+.sr-key-findings {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 4px 0 4px 0;
+}
+
+.sr-key-findings th,
+.sr-key-findings td {
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 7px 10px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.sr-key-findings th {
+  width: 9.5rem;
+  color: #1e3a8a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sr-key-findings td {
+  color: #1f2937;
+}
+
+@media (max-width: 520px) {
+  .sr-key-findings th {
+    width: auto;
+    white-space: normal;
+  }
+}

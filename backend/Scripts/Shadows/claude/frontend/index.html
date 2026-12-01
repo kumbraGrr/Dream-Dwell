@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zagreb Solar — 3D Map</title>
+
+  <link href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.0.20/dist.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1117; color: #e8e6e0;
+      height: 100vh; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Topbar ── */
+    #topbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      background: rgba(12,13,18,0.98);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      flex-shrink: 0; flex-wrap: wrap; z-index: 100;
+    }
+    #topbar h1 { font-size: 14px; font-weight: 600; color: #f5a623; white-space: nowrap; }
+    .date-btn {
+      padding: 4px 11px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: #a8a6a0; font-size: 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .date-btn:hover  { background: rgba(245,166,35,0.13); border-color: #f5a623; color: #f5a623; }
+    .date-btn.active { background: rgba(245,166,35,0.2);  border-color: #f5a623; color: #f5a623; font-weight: 600; }
+    .sep { width: 1px; height: 20px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+    .slider-wrap { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #555; }
+    .slider-wrap input { width: 120px; accent-color: #f5a623; }
+    #hour-label { min-width: 34px; color: #f5a623; font-weight: 600; font-size: 12px; }
+    .toggle-wrap { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #777; cursor: pointer; }
+    .toggle-wrap input { accent-color: #f5a623; cursor: pointer; }
+    .action-btn {
+      padding: 4px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: #d8d6d0; font-size: 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .action-btn:hover    { background: rgba(255,255,255,0.12); }
+    .action-btn:disabled { opacity: 0.4; cursor: wait; }
+    #upload-label {
+      padding: 4px 12px; border-radius: 20px;
+      border: 1px solid rgba(100,180,255,0.3);
+      background: rgba(100,180,255,0.07);
+      color: #7dc0f0; font-size: 12px; cursor: pointer; white-space: nowrap; user-select: none;
+    }
+    #upload-label:hover   { background: rgba(100,180,255,0.15); }
+    #upload-label.loading { opacity: 0.5; cursor: wait; }
+    #status-msg { font-size: 11px; color: #4a4a50; }
+
+    #map { flex: 1; width: 100%; }
+
+    /* ── Fixed panels ── */
+    .panel {
+      position: fixed; z-index: 20;
+      background: rgba(12,13,18,0.92);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+    }
+    #sun-info {
+      top: 52px; right: 14px;
+      padding: 7px 12px; font-size: 11px; color: #f5a623;
+      pointer-events: none; line-height: 1.7;
+    }
+    #sun-info .lbl { color: #555; margin-right: 3px; }
+    .sun-dot {
+      display: inline-block; width: 9px; height: 9px;
+      background: #f5a623; border-radius: 50%;
+      box-shadow: 0 0 5px 2px rgba(245,166,35,0.4);
+      margin-right: 5px; vertical-align: middle;
+    }
+    #sun-below { color: #555; font-style: italic; }
+
+    #legend {
+      bottom: 18px; left: 14px;
+      padding: 10px 13px; font-size: 11px;
+      pointer-events: none; min-width: 180px;
+    }
+    #legend h4 { margin-bottom: 7px; color: #bbb; font-weight: 500; font-size: 11px; }
+    #legend-bar {
+      height: 10px; border-radius: 5px;
+      background: linear-gradient(to right, #f0f0eb, #ffe060, #f08020, #d23010);
+      margin-bottom: 5px;
+    }
+    .leg-row { display: flex; justify-content: space-between; color: #555; font-size: 10px; margin-bottom: 4px; }
+    .leg-note { font-size: 10px; color: #3a3a40; line-height: 1.4; margin-top: 5px; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 5px; }
+
+    /* ── Info panel ── */
+    #info-panel {
+      position: fixed; z-index: 20;
+      bottom: 18px; right: 14px; width: 300px;
+      background: rgba(12,13,18,0.95);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px; padding: 12px 14px; font-size: 12px;
+      display: none; pointer-events: auto;
+      max-height: calc(100vh - 80px); overflow-y: auto;
+    }
+    #info-panel h3 { font-size: 13px; font-weight: 600; color: #f5a623; margin-bottom: 8px; }
+    #info-close { float: right; cursor: pointer; color: #555; font-size: 17px; line-height: 1; margin: -3px -3px 0 0; }
+    #info-close:hover { color: #bbb; }
+    .irow {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); gap: 6px;
+    }
+    .irow:last-child { border-bottom: none; }
+    .ilabel { color: #555; flex-shrink: 0; }
+    .idate  { min-width: 42px; }
+    .ival   { font-weight: 600; color: #d8d6d0; text-align: right; flex: 1; }
+    .ival.hi     { color: #f5a623; }
+    .ival.shadow { color: #7888aa; }
+    .ihours { font-size: 10px; color: #555; white-space: nowrap; min-width: 68px; text-align: right; }
+    .ihours b { color: #8899bb; }
+    .isection {
+      font-size: 10px; color: #3a3a50; text-transform: uppercase;
+      letter-spacing: 0.06em; margin: 7px 0 3px; padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .irow-date.active-date { background: rgba(245,166,35,0.06); border-radius: 4px; padding-left: 3px; }
+
+    /* Date table layout */
+    .irow.irow-date { display: grid; grid-template-columns: 42px 1fr 44px 28px 28px; gap: 4px; align-items: center; }
+    .date-header    { display: grid; grid-template-columns: 42px 1fr 44px 28px 28px; gap: 4px; padding: 2px 0 4px; }
+    .col-hdr   { font-size: 9px; color: #3a3a50; text-align: right; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sun-col   { color: #555; }
+    .psh  { font-size: 12px; font-weight: 600; color: #7dc0f0; text-align: right; }
+    .psh.hi { color: #f5a623; }
+    .sunh { font-size: 12px; font-weight: 700; color: #f5c842; text-align: right; }
+    .dayh { font-size: 11px; color: #555; text-align: right; }
+    .psh-note { font-size: 9px; color: #383840; line-height: 1.5; margin: 4px 0 2px; }
+
+    /* Facade wall rows */
+    .wall-row {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .wall-row:last-child { border-bottom: none; }
+    .wall-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .wall-dir   { color: #999; font-size: 11px; min-width: 28px; }
+    .wall-bar-wrap { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; }
+    .wall-bar   { height: 5px; border-radius: 3px; transition: width 0.3s; }
+    .wall-wh    { font-size: 11px; color: #d8d6d0; min-width: 70px; text-align: right; font-weight: 600; }
+    .wall-hours { font-size: 10px; color: #555; min-width: 30px; text-align: right; }
+    #facade-loading { font-size: 11px; color: #555; padding: 6px 0; font-style: italic; }
+
+    /* Drag drop */
+    #drop-overlay {
+      position: fixed; inset: 0; z-index: 300; pointer-events: none;
+      background: rgba(0,0,0,0.7); border: 3px dashed rgba(100,180,255,0.6);
+      display: none; align-items: center; justify-content: center;
+    }
+    #drop-overlay.visible { display: flex; }
+    #drop-overlay p { color: #7dc0f0; font-size: 18px; }
+
+    #loading {
+      position: fixed; inset: 0; z-index: 200; pointer-events: none;
+      background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+    }
+    #loading.visible { display: flex; }
+    .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #f5a623; border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading p { color: #e8e6e0; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>☀ Zagreb Solar</h1>
+  <button class="date-btn" data-month="3"  data-day="21" data-key="spring_equinox">21 Mar</button>
+  <button class="date-btn active" data-month="6"  data-day="21" data-key="summer_solstice">21 Jun</button>
+  <button class="date-btn" data-month="9"  data-day="21" data-key="autumn_equinox">21 Sep</button>
+  <button class="date-btn" data-month="12" data-day="21" data-key="winter_solstice">21 Dec</button>
+  <div class="sep"></div>
+  <div class="slider-wrap">
+    <span>Hour</span>
+    <input type="range" id="hour-slider" min="5" max="20" value="12" />
+    <span id="hour-label">12:00</span>
+  </div>
+  <label class="toggle-wrap">
+    <input type="checkbox" id="shadow-toggle" checked /> Shadows
+  </label>
+  <div class="sep"></div>
+  <button class="action-btn" id="load-btn">Load from map</button>
+  <input type="file" id="file-input" accept=".geojson,.json" style="display:none" />
+  <label for="file-input" id="upload-label">⬆ Upload GeoJSON</label>
+  <span id="status-msg">Pan map → Load, or upload GeoJSON</span>
+</div>
+
+<div id="map"></div>
+
+<div class="panel" id="sun-info">
+  <span class="sun-dot"></span><b id="sun-time">—</b><br>
+  <span class="lbl">Az</span><b id="sun-az">—</b>°&nbsp;&nbsp;
+  <span class="lbl">El</span><b id="sun-el">—</b>°
+  <div id="sun-below" style="display:none">Below horizon</div>
+</div>
+
+<div class="panel" id="legend">
+  <h4 id="legend-title">Insolation — 21 Jun</h4>
+  <div id="legend-bar"></div>
+  <div class="leg-row">
+    <span id="leg-min">—</span><span id="leg-mid">—</span><span id="leg-max">— Wh/m²</span>
+  </div>
+  <div class="leg-note">Roof: white (low) → yellow → red (high)<br>Click any building for wall exposure.</div>
+</div>
+
+<div id="info-panel">
+  <span id="info-close">×</span>
+  <h3 id="info-title">Building</h3>
+
+  <div class="irow"><span class="ilabel">Height</span>         <span class="ival" id="inf-h">—</span></div>
+  <div class="irow"><span class="ilabel">Roof area</span>      <span class="ival" id="inf-a">—</span></div>
+  <div class="irow"><span class="ilabel">Neighbours</span>     <span class="ival shadow" id="inf-nb">—</span></div>
+
+  <div class="isection">Krov — insolacija po datumu</div>
+
+  <!-- Column headers -->
+  <div class="date-header">
+    <span></span>
+    <span class="col-hdr">Wh/m²</span>
+    <span class="col-hdr">PSH</span>
+    <span class="col-hdr sun-col">☀ h</span>
+    <span class="col-hdr sun-col">od h</span>
+  </div>
+
+  <div class="irow irow-date" id="row-sp">
+    <span class="ilabel idate">21 Mar</span>
+    <span class="ival" id="inf-sp-wh">—</span>
+    <span class="psh"  id="inf-sp-psh">—</span>
+    <span class="sunh" id="inf-sp-sun">—</span>
+    <span class="dayh" id="inf-sp-day">—</span>
+  </div>
+  <div class="irow irow-date" id="row-su">
+    <span class="ilabel idate">21 Jun</span>
+    <span class="ival" id="inf-su-wh">—</span>
+    <span class="psh"  id="inf-su-psh">—</span>
+    <span class="sunh" id="inf-su-sun">—</span>
+    <span class="dayh" id="inf-su-day">—</span>
+  </div>
+  <div class="irow irow-date" id="row-au">
+    <span class="ilabel idate">21 Sep</span>
+    <span class="ival" id="inf-au-wh">—</span>
+    <span class="psh"  id="inf-au-psh">—</span>
+    <span class="sunh" id="inf-au-sun">—</span>
+    <span class="dayh" id="inf-au-day">—</span>
+  </div>
+  <div class="irow irow-date" id="row-wi">
+    <span class="ilabel idate">21 Dec</span>
+    <span class="ival" id="inf-wi-wh">—</span>
+    <span class="psh"  id="inf-wi-psh">—</span>
+    <span class="sunh" id="inf-wi-sun">—</span>
+    <span class="dayh" id="inf-wi-day">—</span>
+  </div>
+
+  <div class="psh-note">PSH = vršni solarni sati (Wh/m² ÷ 1000) · ☀ h = nesjenčani sati · od h = dnevno svjetlo</div>
+
+  <div class="irow" style="margin-top:5px"><span class="ilabel">God. prosjek/dan</span><span class="ival hi" id="inf-av">—</span><span class="psh hi" id="inf-av-psh">—</span></div>
+  <div class="irow"><span class="ilabel">Najbolji datum</span>  <span class="ival hi" id="inf-best">—</span></div>
+  <div class="irow"><span class="ilabel">Najlošiji datum</span> <span class="ival shadow" id="inf-worst">—</span></div>
+
+  <div class="isection" id="facade-section">Wall exposure — <span id="facade-date-label">—</span></div>
+  <div id="facade-loading">Computing facade exposure…</div>
+  <div id="facade-rows"></div>
+</div>
+
+<div id="drop-overlay"><p>Drop GeoJSON here</p></div>
+<div id="loading"><div class="spinner"></div><p id="loading-msg">Loading…</p></div>
+
+<script>
+const API_BASE = 'http://localhost:8000';
+
+let geojsonData   = null;
+let currentDateKey = 'summer_solstice';
+let currentMonth  = 6, currentDay = 21, currentHour = 12;
+let sunAzimuth    = 180, sunElevation = 45;
+let overlay       = null;
+let showShadows   = true;
+let selectedFeature = null;
+let facadeWalls   = [];   // [{polygon, exposure, wh, hours, dir}]
+
+// ── MapLibre ──────────────────────────────────────────────────────────────────
+const map = new maplibregl.Map({
+  container: 'map',
+  style: {
+    version: 8,
+    sources: { osm: { type:'raster', tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize:256, attribution:'© OpenStreetMap' } },
+    layers:  [{ id:'osm', type:'raster', source:'osm' }],
+  },
+  center: [15.982, 45.815], zoom: 15, pitch: 55, bearing: -20, antialias: true,
+});
+
+// ── deck.gl ───────────────────────────────────────────────────────────────────
+const { MapboxOverlay, GeoJsonLayer, PolygonLayer, PathLayer } = deck;
+
+function initOverlay() {
+  overlay = new MapboxOverlay({
+    interleaved: false,
+    layers: [],
+    onClick: info => {
+      if (info.object && info.object.geometry) {
+        selectBuilding(info.object);
+      } else {
+        deselectBuilding();
+      }
+    },
+    onHover: info => {
+      map.getCanvas().style.cursor = (info.object && info.object.geometry) ? 'pointer' : '';
+    },
+  });
+  map.addControl(overlay);
+}
+
+// ── Shadow polygon geometry ───────────────────────────────────────────────────
+function mToLonLat(dx_m, dy_m, refLat) {
+  const cos = Math.cos(refLat * Math.PI / 180);
+  return [dx_m / (111320 * cos), dy_m / 111320];
+}
+
+function computeShadowPolygon(ring2d, height, azDeg, elDeg) {
+  if (elDeg <= 1) return null;
+  const el  = elDeg * Math.PI / 180;
+  const az  = azDeg * Math.PI / 180;
+  const len = height / Math.tan(el);
+  const sdx = -Math.sin(az), sdy = -Math.cos(az);
+  const refLat = ring2d[0][1];
+  const [dLon, dLat] = mToLonLat(sdx * len, sdy * len, refLat);
+  const n = ring2d.length - 1;
+  const farVerts = [];
+  for (let i = 0; i < n; i++) {
+    const curr = ring2d[i], next = ring2d[(i+1) % n];
+    const ex = next[0]-curr[0], ey = next[1]-curr[1];
+    const dot = ey * sdx + (-ex) * sdy;
+    if (dot >= 0) farVerts.push(curr);
+  }
+  if (!farVerts.length) return null;
+  const shiftedFar = farVerts.map(c => [c[0]+dLon, c[1]+dLat]);
+  return [...farVerts, ...shiftedFar.reverse()];
+}
+
+// ── Facade exposure computation ───────────────────────────────────────────────
+// For each wall (edge A→B):
+//   outward normal = rotate edge 90° clockwise
+//   for each hour: facade_irradiance = GHI * max(0, cos(sun_elev)) * max(0, cos(az_diff))
+//   where az_diff = angle between sun azimuth and wall normal azimuth
+//   This is the simplified transposition model for a vertical surface.
+
+function wallNormalAzimuth(a, b) {
+  // Outward normal azimuth in degrees (0=N, 90=E, 180=S, 270=W)
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  // Normal = rotate edge 90° clockwise → (dy, -dx) in lon/lat space → convert to azimuth
+  const nx = dy, ny = -dx;
+  let az = Math.atan2(nx, ny) * 180 / Math.PI;
+  if (az < 0) az += 360;
+  return az;
+}
+
+function azDiff(a, b) {
+  let d = ((a - b + 180) % 360) - 180;
+  if (d < -180) d += 360;
+  return d;
+}
+
+function compassLabel(azDeg) {
+  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+  const idx = Math.round(azDeg / 45) % 8;
+  return dirs[idx];
+}
+
+function wallLengthM(a, b) {
+  const lat = (a[1]+b[1])/2;
+  const cos = Math.cos(lat * Math.PI / 180);
+  const dx = (b[0]-a[0]) * 111320 * cos;
+  const dy = (b[1]-a[1]) * 111320;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+function computeFacadeExposure(ring2d, height, sunPath) {
+  // ring2d: [[lon,lat],...] closed polygon
+  const n = ring2d.length - 1;
+  const walls = [];
+
+  for (let i = 0; i < n; i++) {
+    const a = ring2d[i], b = ring2d[(i+1) % n];
+    const len = wallLengthM(a, b);
+    if (len < 1.0) continue;   // skip degenerate edges
+
+    const normalAz = wallNormalAzimuth(a, b);
+
+    let totalWh = 0, sunHours = 0;
+    for (const h of sunPath) {
+      if (h.ghi <= 0 || h.elevation <= 1) continue;
+      const diff = azDiff(h.azimuth, normalAz);
+      const cosAz = Math.cos(diff * Math.PI / 180);
+      if (cosAz <= 0) continue;  // sun is behind this wall
+
+      const cosEl = Math.cos(h.elevation * Math.PI / 180);
+      // Facade irradiance on vertical surface:
+      // I_facade = GHI * cosAz * cosEl  (simplified vertical surface model)
+      totalWh += h.ghi * cosAz * cosEl;
+      sunHours++;
+    }
+
+    walls.push({ a, b, normalAz, dir: compassLabel(normalAz), wh: Math.round(totalWh), hours: sunHours, len: Math.round(len) });
+  }
+
+  // Normalize exposure to [0,1] for color mapping
+  const maxWh = Math.max(...walls.map(w => w.wh), 1);
+  for (const w of walls) w.exposure = w.wh / maxWh;
+
+  // Sort by wh descending
+  walls.sort((a,b) => b.wh - a.wh);
+  return walls;
+}
+
+function exposureColor(t) {
+  // Blue (no sun) → cyan → yellow → orange → red (full sun)
+  if (t < 0.25) { const s=t/0.25;     return [lerp(30,30,s),  lerp(60,180,s), lerp(160,220,s)]; }
+  if (t < 0.5)  { const s=(t-0.25)/0.25; return [lerp(30,220,s), lerp(180,220,s),lerp(220,50,s)]; }
+  if (t < 0.75) { const s=(t-0.5)/0.25;  return [lerp(220,240,s),lerp(220,120,s),lerp(50,20,s)]; }
+  const s=(t-0.75)/0.25;              return [lerp(240,210,s),lerp(120,40,s), lerp(20,20,s)];
+}
+
+function exposureCssColor(t) {
+  const [r,g,b] = exposureColor(t);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ── Building selection & facade fetch ─────────────────────────────────────────
+// Find buildings within radius_m metres of a given lon/lat centroid
+function findNeighbours(feature, radius_m = 100) {
+  if (!geojsonData?.features) return [];
+  const ring = feature.geometry?.coordinates?.[0];
+  if (!ring) return [];
+  const [cLon, cLat] = ring.reduce((a,c)=>[a[0]+c[0],a[1]+c[1]],[0,0]).map(v=>v/ring.length);
+  const cos = Math.cos(cLat * Math.PI / 180);
+  return geojsonData.features.filter(f => {
+    if (String(f.id) === String(feature.id)) return false;
+    const r2 = f.geometry?.coordinates?.[0];
+    if (!r2) return false;
+    const [nLon, nLat] = r2.reduce((a,c)=>[a[0]+c[0],a[1]+c[1]],[0,0]).map(v=>v/r2.length);
+    const dx = (nLon - cLon) * 111320 * cos;
+    const dy = (nLat - cLat) * 111320;
+    return Math.sqrt(dx*dx + dy*dy) <= radius_m;
+  });
+}
+
+async function selectBuilding(feature) {
+  selectedFeature = feature;
+  showInfoPanel(feature);
+  updateLayers();
+
+  const facadeLoading = document.getElementById('facade-loading');
+  const facadeRows    = document.getElementById('facade-rows');
+  const dateLabels    = { spring_equinox:'21 Mar', summer_solstice:'21 Jun', autumn_equinox:'21 Sep', winter_solstice:'21 Dec' };
+  document.getElementById('facade-date-label').textContent = dateLabels[currentDateKey] || '';
+  facadeLoading.style.display = 'block';
+  facadeLoading.textContent = 'Računam ekspoziciju fasada…';
+  facadeRows.innerHTML = '';
+  facadeWalls = [];
+
+  const ring = feature.geometry?.coordinates?.[0];
+  if (!ring || ring.length < 3) { facadeLoading.textContent = 'Nema geometrije'; return; }
+
+  // Collect neighbours from the loaded dataset
+  const neighbours = findNeighbours(feature, 100);
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/facade-exposure`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        target: feature,
+        neighbours: neighbours,
+        month: currentMonth,
+        day: currentDay,
+      }),
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+
+    // Convert backend wall format to frontend wall format
+    const maxWh = Math.max(...data.walls.map(w => w.total_wh_m2), 1);
+    facadeWalls = data.walls.map(w => ({
+      a: w.a, b: w.b,
+      wh: w.total_wh_m2,
+      hours: w.sun_hours,
+      dir: compassLabel(w.wall_az),
+      len: w.wall_len_m,
+      exposure: w.total_wh_m2 / maxWh,
+    })).filter(w => w.len >= 1.0).sort((a,b) => b.wh - a.wh);
+
+    const nbCount = data.neighbour_count;
+    facadeLoading.textContent = '';
+    renderFacadeRows(facadeWalls, nbCount);
+    updateLayers();
+  } catch(e) {
+    facadeLoading.textContent = `Greška: ${e.message}`;
+    console.error(e);
+  } finally {
+    facadeLoading.style.display = facadeWalls.length ? 'none' : 'block';
+  }
+}
+
+function deselectBuilding() {
+  selectedFeature = null;
+  facadeWalls = [];
+  hideInfo();
+  updateLayers();
+}
+
+function renderFacadeRows(walls, nbCount) {
+  const container = document.getElementById('facade-rows');
+  container.innerHTML = '';
+
+  // Header note about neighbours
+  if (nbCount != null) {
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:10px;color:#3a3a50;margin-bottom:5px;';
+    note.textContent = nbCount > 0
+      ? `Uključuje sjene od ${nbCount} susjednih zgrada`
+      : 'Nema susjednih zgrada u bazi — učitajte okolno područje';
+    container.appendChild(note);
+  }
+
+  // Column headers
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'display:grid;grid-template-columns:10px 30px 1fr 80px 26px;gap:4px;font-size:9px;color:#3a3a50;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;';
+  hdr.innerHTML = '<span></span><span></span><span></span><span style="text-align:right">Wh/m²</span><span style="text-align:right">h</span>';
+  container.appendChild(hdr);
+
+  for (const w of walls) {
+    const t = w.exposure;
+    const [r,g,b] = exposureColor(t);
+    const pct = Math.round(t * 100);
+    const psh = (w.wh / 1000).toFixed(1);
+    const div = document.createElement('div');
+    div.className = 'wall-row';
+    div.style.cssText = 'display:grid;grid-template-columns:10px 30px 1fr 80px 26px;gap:4px;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);';
+    div.innerHTML = `
+      <div class="wall-swatch" style="background:rgb(${r},${g},${b});border-radius:2px;width:10px;height:10px;"></div>
+      <span style="font-size:11px;color:#999;">${w.dir}</span>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;">
+          <div style="height:5px;width:${pct}%;background:rgb(${r},${g},${b});border-radius:3px;"></div>
+        </div>
+        <span style="font-size:9px;color:#3a3a50;">${w.len} m · ${psh} PSH</span>
+      </div>
+      <span style="font-size:11px;font-weight:600;color:#d8d6d0;text-align:right;">${w.wh.toLocaleString()}</span>
+      <span style="font-size:11px;color:#888;text-align:right;">${w.hours}</span>
+    `;
+    container.appendChild(div);
+  }
+}
+
+// ── Layer builder ─────────────────────────────────────────────────────────────
+const lerp = (a,b,t) => Math.round(a + (b-a)*t);
+
+function roofColor(v, mn, mx) {
+  if (v == null) return [220, 220, 215, 230];
+  const t = Math.max(0, Math.min(1, (v - mn) / (mx - mn || 1)));
+  if (t < 0.5) { const s=t/0.5;     return [lerp(240,255,s), lerp(240,220,s), lerp(235,100,s), 240]; }
+  const s=(t-0.5)/0.5;               return [lerp(255,210,s), lerp(220,60,s),  lerp(100,40,s),  240];
+}
+
+function getMinMax(features, key) {
+  let mn=Infinity, mx=-Infinity;
+  for (const f of features) { const v=f.properties?.insolation?.[key]; if(v!=null){mn=Math.min(mn,v);mx=Math.max(mx,v);} }
+  return [mn===Infinity?0:mn, mx===-Infinity?1:mx];
+}
+
+function buildLayers() {
+  const layers = [];
+  if (!geojsonData?.features?.length) return layers;
+  const features = geojsonData.features;
+  const [mn, mx] = getMinMax(features, currentDateKey);
+
+  // 1 — Ground shadows
+  if (showShadows && sunElevation > 1) {
+    const shadowData = [];
+    for (const f of features) {
+      const ring = f.geometry?.coordinates?.[0];
+      if (!ring || ring.length < 3) continue;
+      const poly = computeShadowPolygon(ring, f.properties?.height || 9, sunAzimuth, sunElevation);
+      if (poly) shadowData.push({ polygon: poly });
+    }
+    layers.push(new PolygonLayer({
+      id: 'shadows', data: shadowData,
+      pickable: false, stroked: false, filled: true, extruded: false,
+      getPolygon: d => d.polygon,
+      getFillColor: [20, 25, 45, 130],
+      updateTriggers: { getPolygon: [sunAzimuth, sunElevation] },
+    }));
+  }
+
+  // 2 — Buildings
+  layers.push(new GeoJsonLayer({
+    id: 'buildings', data: geojsonData,
+    extruded: true, wireframe: false, pickable: true,
+    getElevation: f => f.properties?.height || 9,
+    getFillColor: f => {
+      if (selectedFeature && f.id === selectedFeature.id) return [255, 255, 255, 255]; // selected = pure white
+      return roofColor(f.properties?.insolation?.[currentDateKey], mn, mx);
+    },
+    getLineColor: [200, 200, 195, 20],
+    lineWidthMinPixels: 0.3,
+    updateTriggers: { getFillColor: [currentDateKey, mn, mx, selectedFeature?.id] },
+  }));
+
+  // 3 — Facade wall highlights (PathLayer segments at building top edge)
+  if (selectedFeature && facadeWalls.length > 0) {
+    const h = (selectedFeature.properties?.height || 9);
+
+    // Wall segments as 3D paths at the TOP of the building, colored by exposure
+    const pathData = facadeWalls.map(w => {
+      const [r,g,b] = exposureColor(w.exposure);
+      return {
+        path: [[w.a[0], w.a[1], h], [w.b[0], w.b[1], h]],
+        color: [r, g, b, 255],
+      };
+    });
+    layers.push(new PathLayer({
+      id: 'facade-top',
+      data: pathData,
+      pickable: false,
+      getPath: d => d.path,
+      getColor: d => d.color,
+      getWidth: 1.2,
+      widthUnits: 'meters',
+      capRounded: true,
+      updateTriggers: { getColor: [facadeWalls] },
+    }));
+
+    // Same at ground level (base of building) — thinner
+    const pathDataBase = facadeWalls.map(w => {
+      const [r,g,b] = exposureColor(w.exposure);
+      return {
+        path: [[w.a[0], w.a[1], 0.2], [w.b[0], w.b[1], 0.2]],
+        color: [r, g, b, 160],
+      };
+    });
+    layers.push(new PathLayer({
+      id: 'facade-base',
+      data: pathDataBase,
+      pickable: false,
+      getPath: d => d.path,
+      getColor: d => d.color,
+      getWidth: 0.6,
+      widthUnits: 'meters',
+      updateTriggers: { getColor: [facadeWalls] },
+    }));
+
+    // Vertical lines connecting top and base on each corner to frame the walls
+    const cornerData = [];
+    for (const w of facadeWalls) {
+      const [r,g,b] = exposureColor(w.exposure);
+      const col = [r, g, b, 200];
+      cornerData.push({ path: [[w.a[0], w.a[1], 0], [w.a[0], w.a[1], h]], color: col });
+      cornerData.push({ path: [[w.b[0], w.b[1], 0], [w.b[0], w.b[1], h]], color: col });
+    }
+    layers.push(new PathLayer({
+      id: 'facade-corners',
+      data: cornerData,
+      pickable: false,
+      getPath: d => d.path,
+      getColor: d => d.color,
+      getWidth: 0.5,
+      widthUnits: 'meters',
+      updateTriggers: { getColor: [facadeWalls] },
+    }));
+  }
+
+  return layers;
+}
+
+function updateLayers() {
+  if (!overlay) return;
+  overlay.setProps({ layers: buildLayers() });
+  updateLegend();
+}
+
+// ── Legend ────────────────────────────────────────────────────────────────────
+function updateLegend() {
+  if (!geojsonData) return;
+  const [mn, mx] = getMinMax(geojsonData.features, currentDateKey);
+  document.getElementById('leg-min').textContent = Math.round(mn);
+  document.getElementById('leg-mid').textContent = Math.round((mn+mx)/2);
+  document.getElementById('leg-max').textContent = Math.round(mx) + ' Wh/m²';
+  const labels = { spring_equinox:'21 Mar — Spring', summer_solstice:'21 Jun — Summer', autumn_equinox:'21 Sep — Autumn', winter_solstice:'21 Dec — Winter' };
+  document.getElementById('legend-title').textContent = 'Roof insolation — ' + labels[currentDateKey];
+}
+
+// ── Sun position ──────────────────────────────────────────────────────────────
+async function fetchSun() {
+  try {
+    const p = new URLSearchParams({ lat:45.815, lon:15.982, year:2024, month:currentMonth, day:currentDay, hour:currentHour });
+    const d = await (await fetch(`${API_BASE}/api/sun-position?${p}`)).json();
+    sunAzimuth = d.azimuth; sunElevation = d.elevation;
+    document.getElementById('sun-az').textContent   = d.azimuth;
+    document.getElementById('sun-el').textContent   = d.elevation;
+    document.getElementById('sun-time').textContent = String(currentHour).padStart(2,'0') + ':00';
+    const below = sunElevation <= 1;
+    document.getElementById('sun-below').style.display = below ? 'block' : 'none';
+    document.querySelector('.sun-dot').style.opacity   = below ? 0.2 : 1;
+    updateLayers();
+  } catch(_) {}
+}
+
+// ── Info panel ────────────────────────────────────────────────────────────────
+const DATE_ROWS = [
+  { key:'spring_equinox',  rowId:'row-sp', whId:'inf-sp-wh', pshId:'inf-sp-psh', sunId:'inf-sp-sun', dayId:'inf-sp-day' },
+  { key:'summer_solstice', rowId:'row-su', whId:'inf-su-wh', pshId:'inf-su-psh', sunId:'inf-su-sun', dayId:'inf-su-day' },
+  { key:'autumn_equinox',  rowId:'row-au', whId:'inf-au-wh', pshId:'inf-au-psh', sunId:'inf-au-sun', dayId:'inf-au-day' },
+  { key:'winter_solstice', rowId:'row-wi', whId:'inf-wi-wh', pshId:'inf-wi-psh', sunId:'inf-wi-sun', dayId:'inf-wi-day' },
+];
+const fmtWh  = v => v != null ? `${Math.round(v).toLocaleString()} Wh/m²` : '—';
+const fmtPSH = v => v != null ? (v/1000).toFixed(1) : '—';
+const keyLabel = { spring_equinox:'Mar', summer_solstice:'Jun', autumn_equinox:'Sep', winter_solstice:'Dec' };
+
+function showInfoPanel(feature) {
+  const p = feature.properties, ins = p.insolation||{}, sh = p.sun_hours||{}, dh = p.daylight_hours||{};
+  document.getElementById('info-title').textContent = p.name || `Building #${p.osm_id ?? feature.id ?? '?'}`;
+  document.getElementById('inf-h').textContent  = p.height  ? `${p.height} m`  : '—';
+  document.getElementById('inf-a').textContent  = p.area_m2 ? `${p.area_m2} m²`: '—';
+  document.getElementById('inf-nb').textContent = p.neighbours_checked != null ? `${p.neighbours_checked}` : '—';
+
+  let bestKey=null, bestWh=-1, worstKey=null, worstWh=Infinity;
+  for (const row of DATE_ROWS) {
+    const wh=ins[row.key], sun=sh[row.key], day=dh[row.key];
+    document.getElementById(row.whId).textContent  = wh   != null ? `${Math.round(wh).toLocaleString()}` : '—';
+    document.getElementById(row.pshId).textContent = fmtPSH(wh);
+    document.getElementById(row.sunId).textContent = sun  != null ? sun  : '—';
+    document.getElementById(row.dayId).textContent = day  != null ? day  : '—';
+    document.getElementById(row.rowId).classList.toggle('active-date', row.key===currentDateKey);
+    if (wh!=null) { if(wh>bestWh){bestWh=wh;bestKey=row.key;} if(wh<worstWh){worstWh=wh;worstKey=row.key;} }
+  }
+  document.getElementById('inf-av').textContent     = p.insolation_annual_avg != null ? `${Math.round(p.insolation_annual_avg).toLocaleString()} Wh/m²` : '—';
+  document.getElementById('inf-av-psh').textContent = fmtPSH(p.insolation_annual_avg) + ' PSH';
+  document.getElementById('inf-best').textContent  = bestKey  ? `${fmtWh(bestWh)} (21 ${keyLabel[bestKey]})`  : '—';
+  document.getElementById('inf-worst').textContent = worstKey ? `${fmtWh(worstWh)} (21 ${keyLabel[worstKey]})`: '—';
+  document.getElementById('facade-loading').style.display = 'block';
+  document.getElementById('facade-loading').textContent = 'Computing facade exposure…';
+  document.getElementById('facade-rows').innerHTML = '';
+  document.getElementById('info-panel').style.display = 'block';
+}
+
+function hideInfo() { document.getElementById('info-panel').style.display = 'none'; }
+
+// ── Data loading ──────────────────────────────────────────────────────────────
+async function loadFromMap() {
+  const b = map.getBounds();
+  const params = new URLSearchParams({ south:b.getSouth().toFixed(5), west:b.getWest().toFixed(5), north:b.getNorth().toFixed(5), east:b.getEast().toFixed(5) });
+  await fetchAndMerge(`${API_BASE}/api/buildings?${params}`, 'Fetching buildings + computing insolation…');
+}
+
+async function uploadGeoJSON(file) {
+  setStatus(`Reading ${file.name}…`);
+  let geojson;
+  try { geojson = JSON.parse(await file.text()); }
+  catch(e) { setStatus(`JSON parse error: ${e.message}`); return; }
+  const n = geojson?.features?.length ?? '?';
+  showLoading(`Processing ${n} features…`);
+  document.getElementById('upload-label').classList.add('loading');
+  try {
+    const resp = await fetch(`${API_BASE}/api/insolation`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(geojson) });
+    if (!resp.ok) {
+      let detail = resp.statusText;
+      try {
+        const errJson = await resp.json();
+        detail = errJson.detail || JSON.stringify(errJson);
+      } catch (_) {
+        try { detail = await resp.text(); } catch(_) {}
+      }
+      throw new Error(`${resp.status}: ${detail}`);
+    }
+    const fresh = await resp.json();
+    if (!fresh.features?.length) throw new Error('No features returned — check server log for details');
+    mergeFeatures(fresh);
+    fitBounds(fresh.features);
+  } catch(e) {
+    setStatus(`Upload error: ${e.message}`); console.error(e);
+  } finally {
+    hideLoading();
+    document.getElementById('upload-label').classList.remove('loading');
+    document.getElementById('file-input').value = '';
+  }
+}
+
+async function fetchAndMerge(url, msg) {
+  document.getElementById('load-btn').disabled = true;
+  showLoading(msg);
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`API ${resp.status}`);
+    mergeFeatures(await resp.json());
+  } catch(e) { setStatus(`Error: ${e.message}`); console.error(e); }
+  finally { document.getElementById('load-btn').disabled=false; hideLoading(); }
+}
+
+function mergeFeatures(fresh) {
+  if (!geojsonData) { geojsonData=fresh; setStatus(`${fresh.features.length} buildings loaded`); }
+  else {
+    const ex = new Set(geojsonData.features.map(f=>String(f.id)));
+    const added = fresh.features.filter(f=>!ex.has(String(f.id)));
+    geojsonData.features.push(...added);
+    setStatus(`${geojsonData.features.length} total (+${added.length} new)`);
+  }
+  updateLayers();
+}
+
+function fitBounds(features) {
+  if (!features.length) return;
+  let w=180,s=90,e=-180,n=-90;
+  for (const f of features) for (const c of (f.geometry?.coordinates?.[0]||[])) { w=Math.min(w,c[0]);e=Math.max(e,c[0]);s=Math.min(s,c[1]);n=Math.max(n,c[1]); }
+  map.fitBounds([[w,s],[e,n]], { padding:60, pitch:55, duration:1200 });
+}
+
+function setStatus(msg) { document.getElementById('status-msg').textContent = msg; }
+function showLoading(msg) { document.getElementById('loading-msg').textContent=msg; document.getElementById('loading').classList.add('visible'); }
+function hideLoading()    { document.getElementById('loading').classList.remove('visible'); }
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+document.querySelectorAll('.date-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDateKey = btn.dataset.key;
+  currentMonth   = +btn.dataset.month;
+  currentDay     = +btn.dataset.day;
+  for (const row of DATE_ROWS) document.getElementById(row.rowId)?.classList.toggle('active-date', row.key===currentDateKey);
+  document.getElementById('facade-date-label').textContent = btn.textContent.trim();
+  // Re-fetch facade for new date if building selected
+  if (selectedFeature) selectBuilding(selectedFeature);
+  else { fetchSun(); updateLegend(); }
+}));
+
+document.getElementById('hour-slider').addEventListener('input', function() {
+  currentHour = +this.value;
+  document.getElementById('hour-label').textContent = String(currentHour).padStart(2,'0') + ':00';
+  fetchSun();
+});
+document.getElementById('shadow-toggle').addEventListener('change', function() { showShadows=this.checked; updateLayers(); });
+document.getElementById('load-btn').addEventListener('click', loadFromMap);
+document.getElementById('info-close').addEventListener('click', deselectBuilding);
+document.getElementById('file-input').addEventListener('change', function() { if(this.files[0]) uploadGeoJSON(this.files[0]); });
+
+const dropOverlay = document.getElementById('drop-overlay');
+document.addEventListener('dragover',  e=>{e.preventDefault();dropOverlay.classList.add('visible');});
+document.addEventListener('dragleave', e=>{if(!e.relatedTarget)dropOverlay.classList.remove('visible');});
+document.addEventListener('drop',      e=>{e.preventDefault();dropOverlay.classList.remove('visible');if(e.dataTransfer.files[0])uploadGeoJSON(e.dataTransfer.files[0]);});
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+map.on('load', () => { initOverlay(); fetchSun(); });
+</script>
+</body>
+</html>

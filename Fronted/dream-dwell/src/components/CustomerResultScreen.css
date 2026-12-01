@@ -1,0 +1,539 @@
+/* Ekran s rezultatima za kupca — preko karte, bez ijedne kontrole za uređivanje. */
+
+.crs {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  color: #0f172a;
+}
+
+.crs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  flex: 0 0 auto;
+}
+.crs-bar-text { display: flex; flex-direction: column; min-width: 0; }
+.crs-eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+.crs-address {
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crs-close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.crs-close:hover { border-color: #cbd5e1; color: #0f172a; }
+
+.crs-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* ŠIRINA: 860 px je mjera za TEKST, a ova stranica nosi karte, tablice s
+     osam stupaca i grafikone — njima je uski stupac skučen, a s obje strane
+     ostaje prazan ekran. Traženo je „preko cijelog ekrana ili da je šira".
+
+     Nije puna širina bez granice: redak od 2000 px se ne čita, a tablica se
+     razvuče u prazno. 1400 px je kompromis — na prijenosniku (1440–1536 px)
+     je praktički puna širina, na velikom monitoru stane, a karta i popis
+     slojeva uz nju (v. `@media (min-width: 900px)` u `report.css`) dobiju
+     prostor zbog kojeg su i razdvojeni. */
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  /* Kraj klizišta ne smije povući stranicu ISPOD ekrana (`.ca-root`) — na
+     mobitelu bi se pod rezultatom pomicala ulazna stranica. */
+  overscroll-behavior: contain;
+}
+
+/* Kartica se NE smije stisnuti ispod svog sadržaja.
+   `.crs-body` je stupčasti flex fiksne visine, a flex stavka čiji `overflow`
+   nije `visible` gubi zaštitu `min-height: auto`. Na mobitelu kartica dobiva
+   `overflow-x: auto` (v. `@media (max-width: 640px)` niže), pa su se sve
+   kartice stisnule u visinu ekrana i svaka je postala vlastito klizište —
+   izmjereno na 375 px: kartica karte 67 px, kartica ocjena 113 px uz mrežu od
+   815 px. Na širem ekranu tog pravila nema, pa se ondje nije ni vidjelo. */
+.crs-body > * { flex-shrink: 0; }
+
+.crs-card {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+.crs-h2 { margin: 0 0 10px; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; }
+
+.crs-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.crs-facts div { margin: 0; min-width: 0; }
+.crs-facts dt {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.crs-facts dd { margin: 0; font-size: 0.88rem; font-weight: 600; word-break: break-word; }
+/* Puni ispis geokodera ispod skraćene adrese — potvrda da je pogođena prava
+   zgrada, ali vidljivo podređena. */
+.crs-facts dd.crs-address-full {
+  margin-top: 3px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
+.crs-muted { margin: 0; font-size: 0.83rem; line-height: 1.6; color: #64748b; }
+
+.crs-pending { background: #f8fafc; border-style: dashed; }
+
+.crs button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@media print {
+  .crs-bar, .crs-pending { display: none; }
+  .crs { position: static; }
+}
+
+.crs-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.crs-table th {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 2px solid #e2e8f0;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+.crs-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; }
+.crs-num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.crs-total { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+.crs-total-num { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; color: #16a34a; }
+.crs-total-sub { font-size: 0.8rem; color: #94a3b8; font-weight: 600; }
+.crs-note { margin-top: 10px; font-size: 0.74rem; }
+/* Što o buci kaže svaki izvor (A7.6) — kratak popis ispod tablice, ne kartica:
+   to je kontekst uz brojke iznad, a ne zaseban nalaz. */
+.crs-note-list { margin: 10px 0 0; padding-left: 18px; font-size: 0.8rem; color: #374151; }
+.crs-note-list li { margin-bottom: 3px; }
+
+/* ── Čekanje ──────────────────────────────────────────────────────────────── */
+/* Učitavatelj drži cijeli ekran dok se dohvati ne slegnu. Namjerno je visok:
+   niska traka na vrhu praznog ekrana izgleda kao da je sadržaj ispod nestao. */
+.crs-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 45vh;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+/* ── AnalysisLoader („very cool" vrtuljak s pravim napretkom) ──────────────
+   Sve je čisti CSS — bez slika i bez knjižnica. Prsten je SVG čiji luk slijedi
+   postotak završenih dohvatâ; radar i valovi oko pina su metafora „tražim
+   sadržaje oko adrese". Boje su marke (#667eea → #764ba2), kao gradijent
+   prijave. */
+
+.al-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+}
+
+.al-visual {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.al-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Luk napretka klizi kad se korak zaokruži — prijelaz, ne skok, da oko vidi
+   da se nešto UPRAVO dogodilo. */
+.al-ring-progress {
+  transition: stroke-dasharray 0.6s ease;
+  filter: drop-shadow(0 0 6px rgba(102, 126, 234, 0.35));
+}
+
+/* Radarski krug koji se okreće ispod pina. */
+.al-sweep {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(102, 126, 234, 0.28),
+    rgba(118, 75, 162, 0.10) 22%,
+    transparent 55%
+  );
+  animation: al-sweep 2.6s linear infinite;
+}
+
+/* Valovi koji se šire iz pina — lokacija „odzvanja". */
+.al-ripple {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(102, 126, 234, 0.45);
+  animation: al-ripple 2.2s ease-out infinite;
+}
+.al-ripple-b { animation-delay: 1.1s; }
+
+.al-pin {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 14px;
+  animation: al-bob 2s ease-in-out infinite;
+  filter: drop-shadow(0 3px 6px rgba(102, 126, 234, 0.35));
+}
+
+.al-percent {
+  position: absolute;
+  bottom: 14px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.al-percent-sign { font-size: 0.7rem; font-weight: 700; color: #94a3b8; margin-left: 1px; }
+
+.al-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.al-status {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #475569;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 1.2em;
+}
+.al-status-verb { color: #667eea; font-weight: 700; }
+
+/* Tri točkice koje „dišu" uz statusnu liniju. */
+.al-dots { display: inline-flex; gap: 3px; margin-left: 2px; }
+.al-dots span {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: #667eea;
+  animation: al-dot 1.2s ease-in-out infinite;
+}
+.al-dots span:nth-child(2) { animation-delay: 0.15s; }
+.al-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+/* Koraci: gotovo = zelena kvačica, trenutni = istaknut, budući = prigušeni. */
+.al-steps {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .al-steps { grid-template-columns: 1fr; }
+}
+
+.al-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.al-step-mark { width: 1em; text-align: center; flex: none; }
+
+.al-step-done { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+.al-step-done .al-step-mark { color: #16a34a; font-weight: 800; }
+
+.al-step-current {
+  color: #3730a3;
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+.al-step-current .al-step-mark {
+  color: #667eea;
+  animation: al-pulse-dot 1.2s ease-in-out infinite;
+}
+
+.al-step-todo .al-step-mark { color: #cbd5e1; }
+
+@keyframes al-sweep { to { transform: rotate(360deg); } }
+@keyframes al-ripple {
+  0%   { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes al-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+@keyframes al-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  40%      { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes al-pulse-dot {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.5); }
+}
+
+/* Vrtnja je ukras; kome smeta, ne smije je dobiti. Napredak (prsten, koraci,
+   postotak) ostaje — to je informacija, ne animacija. */
+@media (prefers-reduced-motion: reduce) {
+  .al-sweep, .al-ripple, .al-pin, .al-dots span, .al-step-current .al-step-mark {
+    animation: none;
+  }
+  .al-ring-progress { transition: none; }
+}
+
+.crs-verdict { margin: 0 0 8px; font-size: 0.9rem; font-weight: 600; line-height: 1.55; }
+.crs-h3 { margin: 14px 0 6px; font-size: 0.8rem; font-weight: 800; }
+.crs-swot { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.crs-quad { border-left: 3px solid #cbd5e1; padding: 8px 10px; background: #f8fafc; border-radius: 0 8px 8px 0; }
+.crs-quad h3 { margin: 0 0 4px; }
+.crs-quad ul { margin: 0; padding-left: 16px; font-size: 0.8rem; color: #475569; line-height: 1.5; }
+.crs-quad.crs-good { border-left-color: #16a34a; }
+.crs-quad.crs-bad { border-left-color: #dc2626; }
+.crs-quad.crs-info { border-left-color: #2563eb; }
+.crs-quad.crs-warn { border-left-color: #f59e0b; }
+.crs-price { color: #0f172a; font-size: 1.9rem; }
+
+/* Put do posla — jedini unos na ovom ekranu. Pitanje, ne uređivanje. */
+.crs-commute { margin-top: 12px; }
+.crs-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.crs-commute-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.crs-commute-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 9px 11px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+}
+.crs-commute-row input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+.crs-commute-row input:disabled { background: #f8fafc; color: #94a3b8; }
+
+.crs-btn {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.crs-btn:hover:not(:disabled) { background: #1d4ed8; }
+.crs-btn:disabled { background: #cbd5e1; border-color: #cbd5e1; cursor: not-allowed; }
+
+.crs-error { margin: 10px 0 0; font-size: 0.82rem; color: #b91c1c; line-height: 1.5; }
+
+/* Tablica usporedbe zna biti šira od ekrana; skrola se vodoravno umjesto da
+   stisne brojke u nečitljive stupce. */
+.crs-card > .crs-table { display: table; }
+@media (max-width: 640px) {
+  .crs-card { overflow-x: auto; }
+}
+
+/* Široka tablica kliže se SAMA, u svom omotaču. Pravilo iznad ostaje kao mreža
+   za sadržaj bez omotača — ali kad se kliže kartica, s tablicom profila ulijevo
+   odlaze i naslov, zaključak i SWOT iznad nje. */
+.crs-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* ── Mobitel ───────────────────────────────────────────────────────────────
+   Na 375 px je sadržaju ostajalo 309 px (po 16 px ispune tijela i kartice sa
+   svake strane) — premalo za tablice od četiri-pet stupaca. */
+@media (max-width: 640px) {
+  .crs-bar { padding: 10px 12px; }
+  .crs-beta,
+  .crs-toc { padding-inline: 12px; }
+  .crs-body { padding: 12px; gap: 12px; }
+  .crs-card { padding: 14px 12px; }
+  .crs-total-num { font-size: 1.9rem; }
+  .crs-price { font-size: 1.6rem; }
+
+  /* Zajedničke izvještajne tablice nose ispunu za široku stranicu. Uža samo
+     pod `.crs`, da `/report/:id` ostane netaknut. */
+  .crs .sr-table th,
+  .crs .sr-table td { padding: 8px 10px; }
+
+  /* Zaglavlje usporedbe nosi DVIJE adrese; u jednom retku druga nestane iza
+     trotočke. Dva retka, pa rez. */
+  .crs-address {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Kao na ulaznoj stranici: prelomljen gumb ide ispod polja preko cijele širine. */
+  .crs-commute-row > input,
+  .crs-commute-row > .crs-btn { flex: 1 1 100%; }
+}
+
+/* ── Dodir ── razlog je isti kao u `CustomerAnalysis.css`: 16 px u polju (iOS
+   inače uveća stranicu) i 44 px za gumbe. Traka sadržaja dobiva tek malo više
+   visine — vrijedi samo dok je niska. */
+@media (pointer: coarse) {
+  .crs-commute-row input { font-size: 1rem; padding-block: 11px; }
+  .crs-btn { min-height: 44px; }
+  .crs-close { width: 44px; height: 44px; }
+  .crs-toc-item { padding-block: 8px; }
+}
+
+/* ── SADRŽAJ ANALIZE ────────────────────────────────────────────────────────
+   Ekran je dvadesetak kartica u jednom stupcu; bez ovoga se do „Puta do posla"
+   dolazi samo skrolanjem kroz sve.
+
+   Traka je REDAK `.crs` FLEXA, iznad `.crs-body` koji se kliže — dakle uvijek
+   vidljiva po građi, bez `position: sticky`. Prva izvedba ju je stavila unutar
+   tijela kao sticky i kroz `padding: 16px` tijela je iznad nje prolazio tekst
+   kartica; to se vidjelo tek na ekranu, jer jsdom nema raspored i nijedan test
+   to nije mogao uhvatiti.
+
+   JEDAN REDAK koji se pomiče vodoravno, a ne popis koji se lomi: stalna traka
+   vrijedi samo dok je niska — četiri retka natpisa pojedu pola mobitela. */
+.crs-toc {
+  /* `.crs` je stupčasti flex; bez ovoga flex stisne traku na visinu ispune i
+     natpisi se pretvore u vodoravne crtice. */
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  scrollbar-width: thin;
+}
+
+.crs-toc-item {
+  flex: none;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.crs-toc-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+.crs-toc-item:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Malo zraka iznad naslova na koji se skočilo — naslov priljubljen uz sam rub
+   klizišta izgleda kao da je odrezan. */
+.crs-body section[id^='crs-sec-'] {
+  scroll-margin-top: 8px;
+}
+
+/* Traka je navigacija po ekranu; na papiru nema što raditi. */
+@media print {
+  .crs-toc { display: none; }
+}
+
+/* Beta traka ispod zaglavlja rezultata.
+   Ekran rezultata je preko cijelog prozora (`.crs` je `position: fixed`), pa
+   obavijest s ulazne stranice ovdje NIJE vidljiva. Bez ove trake kupac bi
+   brojke čitao bez ograde — a baš brojke su ono što se u beti još mijenja. */
+.crs-beta {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 16px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #78350f;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.crs-beta-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

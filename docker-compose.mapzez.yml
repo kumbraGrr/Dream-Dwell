@@ -1,0 +1,202 @@
+# =============================================================================
+# Production compose for app.mapzez.com / auth.mapzez.com
+# -----------------------------------------------------------------------------
+# All secrets read from env file. Recommended invocation:
+#   docker compose --env-file .env.mapzez -f docker-compose.mapzez.yml up -d
+# The `.env.mapzez` file must exist on the production host, owned by root,
+# mode 0600, and never committed to git.
+# Use only this file for production_* containers (not docker-compose.local.yml).
+# =============================================================================
+
+name: mapzez-production
+
+services:
+  frontend:
+    build:
+      context: ./Fronted/dream-dwell
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: ${REACT_APP_API_URL}
+        REACT_APP_KEYCLOAK_URL: ${REACT_APP_KEYCLOAK_URL}
+        REACT_APP_KEYCLOAK_REALM: ${REACT_APP_KEYCLOAK_REALM}
+        REACT_APP_KEYCLOAK_CLIENT_ID: ${REACT_APP_KEYCLOAK_CLIENT_ID}
+    image: mapzez-frontend
+    container_name: production_frontend
+    # Laptop kao poslužitelj: nakon restarta Windowsa / Docker Desktopa ovaj
+    # servis se mora sam podići. Bez `restart` ostaje ugašen dok ga netko
+    # ručno ne pokrene — a link kupcu tada tiho vraća grešku.
+    restart: unless-stopped
+    volumes:
+      - ./nginx.frontend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - mapzez-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: WebApplication1/Dockerfile
+    image: mapzez-backend
+    container_name: production_backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ASPNETCORE_URLS: http://+:${BACKEND_HTTP_PORT}
+      ASPNETCORE_HTTPS_PORTS: ""
+      ASPNETCORE_HTTP_PORTS: "${BACKEND_HTTP_PORT}"
+      ConnectionStrings__DreamDwellDatabase: "Host=${APP_DB_HOST};Port=${APP_DB_PORT};Database=${APP_DB_NAME};Username=${APP_DB_USER};Password=${APP_DB_PASSWORD}"
+      Valhalla__BaseUrl: ${VALHALLA_BASE_URL}
+      Nominatim__BaseUrl: ${NOMINATIM_BASE_URL}
+      Nominatim__UseDockerInternalHost: "true"
+      OpenTripPlanner__BaseUrl: ${OPENTRIPPLANNER_BASE_URL}
+      Keycloak__Authority: ${KEYCLOAK_HOSTNAME}/realms/${KEYCLOAK_REALM}
+      Keycloak__Audience: ${KEYCLOAK_AUDIENCE}
+      Keycloak__RequireHttps: ${KEYCLOAK_REQUIRE_HTTPS}
+      TomTom__BaseUrl: ${TOMTOM_BASE_URL}
+      TomTom__ApiKey: ${TOMTOM_API_KEY}
+      # Ključ za ponovni prikaz kupčevog pristupnog linka (AES-GCM uz sažetak).
+      # Neproslijeđen ključ = „Prikaži link" tiho nikad ne radi; vidi .env.example.
+      Customer__TokenCipherKey: ${CUSTOMER_TOKEN_CIPHER_KEY}
+      Customer__TokenCipherKeyId: ${CUSTOMER_TOKEN_CIPHER_KEY_ID}
+      Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS}
+      Ai__Enabled: ${AI__ENABLED}
+      Ai__Provider: ${AI__PROVIDER}
+      Ai__BaseUrl: ${AI__BASEURL}
+      Ai__Model: ${AI__MODEL}
+      Ai__ApiKey: ${AI__APIKEY}
+      Ai__MaxTokens: ${AI__MAXTOKENS}
+      Ai__Temperature: ${AI__TEMPERATURE}
+      Ai__CacheTtlHours: ${AI__CACHETTLHOURS}
+      Ai__PromptVersion: ${AI__PROMPTVERSION}
+      Ai__TimeoutSeconds: ${AI__TIMEOUTSECONDS}
+    networks:
+      - mapzez-net
+    depends_on:
+      valhalla:
+        condition: service_started
+      nominatim:
+        condition: service_started
+      opentripplanner:
+        condition: service_healthy
+
+  valhalla:
+    image: ghcr.io/nilsnolde/docker-valhalla/valhalla:latest
+    container_name: production_valhalla
+    restart: unless-stopped
+    volumes:
+      - ./data/valhalla:/custom_files
+    environment:
+      tile_urls: https://download.geofabrik.de/europe/croatia-latest.osm.pbf
+    networks:
+      - mapzez-net
+
+  # Nominatim 5.3 (PostgreSQL 16). Named volume avoids bind-mount UID issues (e.g. user id 101).
+  nominatim:
+    image: mediagis/nominatim:5.3
+    container_name: production_nominatim
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      # See docker-compose.nominatim.yml — sudo -E preserves root HOME; Gunicorn 25+ then fails on /root/.gunicorn
+      HOME: /home/nominatim
+      PBF_URL: https://download.geofabrik.de/europe/croatia-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/europe/croatia-updates/
+      UPDATE_MODE: continuous
+      REPLICATION_UPDATE_INTERVAL: 86400
+      REPLICATION_RECHECK_INTERVAL: 604800
+      THREADS: 2
+    volumes:
+      - nominatim_pg16:/var/lib/postgresql/16/main
+    networks:
+      - mapzez-net
+
+  opentripplanner:
+    image: opentripplanner/opentripplanner:2.7.0
+    container_name: production_opentripplanner
+    restart: unless-stopped
+    volumes:
+      - ./data/otp:/var/opentripplanner
+    command: ["--load", "--serve"]
+    # No host port: only backend (same Docker network) calls opentripplanner:8080.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sS --connect-timeout 2 --max-time 5 -o /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+    networks:
+      - mapzez-net
+
+  # Ollama — NE ide uz običan `docker compose up` (profil `ollama`). Kontejner ostaje u datoteci radi ručnog pokretanja.
+  #   docker compose --env-file .env.mapzez -f docker-compose.mapzez.yml --profile ollama up -d ollama
+  # Zaustavi: docker stop production_ollama  (ili compose stop s profilom)
+  ollama:
+    profiles:
+      - ollama
+    image: ollama/ollama:latest
+    container_name: production_ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - mapzez-net
+    # NVIDIA na Linux hostu (preporučeno za qwen:14b):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.4
+    container_name: production_keycloak
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${KC_DB_HOST}:${KC_DB_PORT}/${KC_DB_NAME}
+      KC_DB_USERNAME: ${KC_DB_USER}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      # Keycloak 26: when hostname-admin is a full URL, hostname must also be
+      # a full URL. X-Forwarded-Proto: https (set in nginx) tells Keycloak the
+      # external scheme. Driven by env so prod/staging/whitelabel can swap the
+      # public hostname without touching this file.
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
+      KC_HOSTNAME_ADMIN: ${KEYCLOAK_HOSTNAME}
+      KC_HOSTNAME_STRICT: ${KEYCLOAK_HOSTNAME_STRICT}
+      # Prevent Keycloak from issuing its own HTTP→HTTPS redirect (nginx handles TLS).
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    command: start
+    networks:
+      - mapzez-net
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: production_nginx
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+      - keycloak
+    ports:
+      # Samo localhost: promet izvana ide isključivo kroz Cloudflare tunel
+      # (cloudflared → localhost:3000). "3000:80" je otvarao aplikaciju preko
+      # golog HTTP-a svakome na istoj Wi-Fi mreži, mimo Cloudflarea.
+      - "127.0.0.1:3000:80"
+    volumes:
+      - ./nginx.mapzez.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - mapzez-net
+
+volumes:
+  nominatim_pg16:
+    # Keep using the existing imported DB regardless of the Compose project name.
+    name: mapzez-production_nominatim_pg16
+  ollama_data:
+
+networks:
+  mapzez-net:
+    external: true

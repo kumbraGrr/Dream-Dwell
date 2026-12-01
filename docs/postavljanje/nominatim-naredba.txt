@@ -1,0 +1,18 @@
+# Nominatim 5.3 (PostgreSQL 16 data path). For one-off run:
+docker run -it ^
+  -v C:/Users/Korisnik/Desktop/DreamDwell/NominatimPBF:/nominatim/data ^
+  -e PBF_PATH=/nominatim/data/croatia-latest.osm.pbf ^
+  -e REPLICATION_URL=https://download.geofabrik.de/europe/croatia-updates/ ^
+  -e UPDATE_MODE=continuous ^
+  -e REPLICATION_UPDATE_INTERVAL=86400 ^
+  -e REPLICATION_RECHECK_INTERVAL=604800 ^
+  --shm-size=1g ^
+  -p 8080:8080 ^
+  --name nominatim ^
+  mediagis/nominatim:5.3
+
+# Compose (recommended): docker compose -f docker-compose.nominatim.yml up -d
+#
+# If Postgres fails with "cluster is owned by user id 101": bind-mounted ./data/nominatim often breaks on Windows.
+# Compose uses Docker volume nominatim_pg16 instead. Reset DB: docker compose down && docker volume rm proj_nominatim_pg16 (name may vary; docker volume ls).
+# Then open http://localhost:8080/

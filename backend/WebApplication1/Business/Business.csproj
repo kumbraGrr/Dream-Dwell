@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- LocationScoringService is now part of the compiled Business services.
+       The old exclusion of this file has been removed so it builds normally. -->
+
+  <ItemGroup>
+    <PackageReference Include="ProjNET4GeoAPI" Version="1.4.1" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <!-- PlannedProjectImportService reads/writes via DreamDwellContext and pokes
+         ArcGIS over HTTP, so Business needs Infrastructure (EF Core + HttpClient
+         + NetTopologySuite flow transitively from it). Infrastructure depends
+         only on Core, so this adds no cycle. -->
+    <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

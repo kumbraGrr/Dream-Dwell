@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dreamdwell-hex-precompute"
+version = "0.2.0"
+description = "CLI: generira H3 hex scoreove u PostgreSQL — lokalni scoring, bez HTTP poziva"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "h3>=3.7.0",
+    "psycopg2-binary>=2.9.9",
+    "tqdm>=4.66.0",
+    "numpy>=1.24.0",
+]
+
+[project.scripts]
+dreamdwell-hex-precompute = "precompute:main"
+
+[tool.setuptools]
+py-modules = ["precompute", "osm_poi_loader"]

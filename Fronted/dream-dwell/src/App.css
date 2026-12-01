@@ -1,0 +1,320 @@
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: radial-gradient(circle at top left, #e0f2fe 0%, #eef2ff 40%, #f9fafb 100%);
+  overflow: hidden;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+/* Map-page header: frosted glass, let inline styles do the rest */
+.map-page > header {
+  padding: 0 16px !important;
+  background: rgba(255,255,255,0.95) !important;
+  border-bottom: 1px solid rgba(15,23,42,0.08) !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.04) !important;
+  min-height: 48px !important;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1199px) {
+  .map-page > header {
+    height: auto !important;
+    min-height: 56px !important;
+    padding: 8px 12px !important;
+  }
+}
+
+/* Prevent map-page body from scrolling */
+.map-page {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Map card: full-bleed inside the map pane, no decorative border */
+.map-page .asset-map-card {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin-top: 0 !important;
+  height: 100% !important;
+}
+.map-page .asset-map-card::before {
+  display: none !important;
+}
+.map-page .asset-map-body {
+  height: 100% !important;
+}
+
+/* DreamDwell Logo/Title */
+header .logo {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-right: 8px;
+  white-space: nowrap;
+  color: #0b1220;
+}
+
+/* Header sections */
+header > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Container fluid adjustments */
+.container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+  height: 100%;
+}
+
+/* Row adjustments for alignment */
+.row {
+  margin-left: 0;
+  margin-right: 0;
+  height: 100%;
+}
+
+/* Column adjustments */
+.col-md-7, .col-md-5 {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* Custom scrollbar for details column */
+.col-md-5::-webkit-scrollbar {
+  width: 6px;
+}
+
+.col-md-5::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.col-md-5::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.col-md-5::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Details collapsible section headers */
+.details-collapsible-header {
+  transition: background-color 0.15s ease;
+}
+
+.details-collapsible-header:hover {
+  background-color: #f8fafc !important;
+}
+
+/* Details component styling */
+.asset-details-container {
+  height: 100%;
+  overflow: visible;
+  padding: 0;
+  background: #ffffff;
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+  margin-top: 0;
+}
+
+.sidebar {
+  width: 100%;
+  padding: 20px;
+  background-color: #f1f3f5;
+  border-right: 1px solid #dee2e6;
+  overflow-y: auto;
+}
+
+#map {
+  background-color: #e9ecef;
+  margin-bottom: 20px;
+}
+
+.nearby-assets ul li {
+  padding: 10px;
+  background-color: white;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.nearby-assets ul li:hover {
+  background-color: #e9ecef;
+}
+
+.asset-details {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.details p {
+  margin: 10px 0;
+}
+
+.asset-list ul li {
+  padding: 10px;
+  background-color: white;
+  margin-bottom: 10px;
+}
+
+/* ==============================
+   MOBILE LAYOUT
+   ============================== */
+
+/* `.dd-mobile` is now a MODIFIER on `.map-page`, not a separate layout.
+   App renders one tree for every breakpoint so that resizing the window
+   never unmounts the map (which would wipe isochrones, polygons and
+   markers — all of them live in AssetMap's local state). These rules only
+   restyle that single tree for phones. */
+
+.dd-mobile {
+  height: 100dvh;
+}
+
+/* The header's stacking order is set inline in App.js (z-index 1100) for every
+   width — it used to be defined only here, which is why the address
+   suggestions were visible below 768 px and hidden above it. */
+
+.dd-mobile header input,
+.dd-mobile header .search-box {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.dd-mobile .asset-map-card {
+  margin-top: 0 !important;
+  height: 100%;
+  border-radius: 0;
+}
+
+.dd-mobile .asset-map-body {
+  height: 100% !important;
+}
+
+.dd-mobile .asset-details-container {
+  background: transparent;
+}
+
+.dd-bottom-sheet .asset-details-container {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+  body {
+    overflow: hidden;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 4px;
+    min-height: auto;
+    padding: 4px 8px !important;
+  }
+
+  header > div {
+    width: 100%;
+    justify-content: center;
+  }
+
+  header .logo {
+    font-size: 14px;
+    margin-right: 8px;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .asset-details {
+    width: 100%;
+  }
+
+}
+
+@media (max-width: 480px) {
+  .dd-mobile header .logo {
+    font-size: 13px !important;
+  }
+
+  .dd-bottom-sheet {
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+  }
+}
+
+/* MapLibre native controls (zoom, scale) — match the frosted card design */
+.maplibregl-ctrl-group {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background-color: #f8fafc !important;
+}
+
+.maplibregl-ctrl-scale {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(51, 65, 85, 0.45) !important;
+  border-top: none !important;
+  color: #334155 !important;
+  font-size: 10px !important;
+  font-weight: 500;
+  border-radius: 0 0 4px 4px;
+  padding: 0 6px;
+}
+
+/* MapLibre popup shell — veći padding (sadržaj je u .dd-poi-popup-body) */
+.maplibregl-popup-content {
+  padding: 0 !important;
+  border-radius: 10px;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.12);
+}
+.maplibregl-popup-close-button {
+  font-size: 22px;
+  padding: 8px 10px;
+  color: #64748b;
+}

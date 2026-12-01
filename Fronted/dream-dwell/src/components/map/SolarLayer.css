@@ -1,0 +1,493 @@
+/* ── SolarLayer overlayi (iznad karte) ──────────────────── */
+
+.sl-card {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 12px 14px;
+  font-size: 12px;
+  z-index: 30;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #0b1220;
+}
+
+/* exposure card — gore-lijevo (ControlPanel/Opcije je gore-desno) */
+.sl-exposure {
+  top: 10px;
+  left: 10px;
+  width: 272px;
+  max-height: calc(100% - 120px);
+  overflow-y: auto;
+}
+
+/* Brzi ☀ toggle na karti */
+.solar-quick-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.solar-quick-toggle:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #b45309;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+}
+
+.solar-quick-toggle.solar-active {
+  background: #fff7ed;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+/* Isti gumb, druga boja: 3D teren (MapTerrain3D) stoji odmah do sjena. */
+.solar-quick-toggle.terrain-active {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+
+.sl-close-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
+.sl-close-x:hover {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.sl-card-title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  padding-right: 20px;
+}
+
+.sl-card-subtitle {
+  font-weight: 700;
+  font-size: 10.5px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 12px 0 6px;
+}
+
+.sl-exp-meta {
+  color: #64748b;
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+
+.sl-floor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #334155;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.sl-floor-row select {
+  flex: 1;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12.5px;
+  color: #0f172a;
+  background: #fff;
+}
+
+.sl-computing {
+  color: #2563eb;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.sl-exp-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sl-exp-hours {
+  font-size: 24px;
+  font-weight: 800;
+  color: #d97706;
+  letter-spacing: -0.03em;
+}
+
+.sl-exp-sub {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* day strip */
+.sl-strip {
+  position: relative;
+  display: flex;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  margin: 4px 0 16px;
+}
+
+.sl-strip-seg {
+  flex: 1;
+  min-width: 2px;
+}
+
+.sl-strip-seg.sl-sun { background: #fbbf24; }
+.sl-strip-seg.sl-shade { background: #64748b; }
+.sl-strip-seg.sl-night { background: #1e293b; opacity: 0.85; }
+.sl-strip-seg.sl-now { box-shadow: inset 0 0 0 2px #2563eb; }
+
+.sl-strip-hours {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 12px;
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.sl-strip-hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.sl-strip-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.sl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-left: 8px;
+}
+
+.sl-dot.sl-sun { background: #fbbf24; }
+.sl-dot.sl-shade { background: #64748b; }
+.sl-dot.sl-night { background: #1e293b; }
+
+/* monthly bars */
+.sl-monthly {
+  display: flex;
+  gap: 3px;
+  height: 64px;
+  align-items: stretch;
+}
+
+.sl-monthly-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.sl-monthly-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sl-monthly-bar {
+  width: 70%;
+  max-width: 14px;
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+
+.sl-monthly-label {
+  font-size: 9px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.sl-disclaimer {
+  color: #94a3b8;
+  font-size: 10.5px;
+  line-height: 1.4;
+  margin: 10px 0 0;
+}
+
+/* status chip */
+.sl-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 29;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2563eb;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.sl-status-error {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+/* timeline — bottom center, između Scale i Navigation kontrole */
+.sl-timeline {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 150px));
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 9px 14px 7px;
+  z-index: 30;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #0b1220;
+}
+
+.sl-tl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sl-btn {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  color: #334155;
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sl-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sl-play-active {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.sl-time-display {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.sl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.sl-slider-time {
+  flex: 1;
+  min-width: 140px;
+  background: linear-gradient(90deg, #1e293b 0%, #f59e0b 28%, #fbbf24 50%, #f59e0b 72%, #1e293b 100%);
+}
+
+.sl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #2563eb;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+}
+
+.sl-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #2563eb;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+}
+
+.sl-date-block {
+  flex: 1;
+  min-width: 130px;
+}
+
+.sl-date-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 3px;
+}
+
+.sl-slider-date {
+  width: 100%;
+  background: linear-gradient(90deg, #bae6fd 0%, #fde047 48%, #fb923c 80%, #93c5fd 100%);
+}
+
+.sl-presets {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sl-chip {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sl-chip:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.sl-chip-active {
+  background: #fff7ed;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.sl-tl-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 760px) {
+  .sl-timeline {
+    width: calc(100% - 20px);
+    bottom: 6px;
+  }
+
+  .sl-exposure {
+    width: 232px;
+    top: 6px;
+    left: 6px;
+  }
+}
+
+/* Birač strane zgrade (fasade) */
+.sl-facade-row { margin-top: 10px; }
+.sl-facade-label { font-size: 11px; color: #64748b; margin-bottom: 6px; }
+.sl-facade-split { display: flex; gap: 10px; align-items: flex-start; }
+
+.sl-plan { width: 132px; height: 132px; flex: 0 0 132px; overflow: visible; }
+.sl-plan-outline { fill: rgba(148, 163, 184, .22); stroke: #94a3b8; stroke-width: 1; }
+.sl-plan-north line { stroke: #475569; stroke-width: 1.2; }
+.sl-plan-north polygon { fill: #475569; }
+.sl-plan-north text { font-size: 9px; fill: #475569; font-weight: 700; }
+.sl-plan-sun line { stroke: #f59e0b; stroke-width: 1.2; stroke-dasharray: 3 2; opacity: .8; }
+.sl-plan-sun circle { fill: #fde047; stroke: #f59e0b; stroke-width: 1.2; }
+.sl-plan-wall { cursor: pointer; }
+.sl-plan-hit { stroke: transparent; stroke-width: 14; }
+.sl-plan-edge { stroke: #1d4ed8; stroke-width: 2.5; stroke-linecap: round; opacity: .55; }
+.sl-plan-tick { stroke: #1d4ed8; stroke-width: 1.2; opacity: .4; }
+.sl-plan-lbl {
+  font-size: 9.5px; font-weight: 700; fill: #64748b;
+  text-anchor: middle; dominant-baseline: middle; pointer-events: none;
+}
+.sl-plan-wall:hover .sl-plan-edge { stroke: #f59e0b; opacity: .9; }
+.sl-plan-wall:hover .sl-plan-lbl { fill: #b45309; }
+.sl-plan-on .sl-plan-edge { stroke: #f59e0b; stroke-width: 4.5; opacity: 1; }
+.sl-plan-on .sl-plan-tick { stroke: #f59e0b; stroke-width: 2; opacity: 1; }
+.sl-plan-on .sl-plan-lbl { fill: #92400e; font-size: 11px; }
+
+.sl-facade-chips { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.sl-facade-chip {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.sl-facade-key { font-weight: 700; min-width: 24px; }
+.sl-facade-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-facade-len { font-size: 10px; color: #94a3b8; }
+.sl-facade-chip:hover { border-color: #f59e0b; color: #b45309; }
+.sl-facade-chip.sl-facade-on {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.sl-facade-chip.sl-facade-on .sl-facade-len { color: #b45309; }
+.sl-facade-hint { font-size: 10.5px; color: #94a3b8; margin-top: 6px; line-height: 1.35; }
+
+/* Kvačica „prikaži u izvještaju" */

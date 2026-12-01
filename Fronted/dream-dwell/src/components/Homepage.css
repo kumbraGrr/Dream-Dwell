@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Homepage
+ *
+ * Dvije uloge:
+ *   1. neutralizirati globalna pravila iz App.css, koja su pisana za kartu
+ *      (fiksna visina, flex-row, bez skrola);
+ *   2. nositi ono što inline stilovi ne mogu — media queryje i :hover.
+ *
+ * Sve je omeđeno na `.homepage-root` da ne procuri na druge rute.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/* Root wrapper — allow vertical scroll, fill viewport naturally */
+.homepage-root {
+  min-height: 100vh;
+  overflow-y: auto  !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+}
+
+/* <main> — override the flex-row / fixed-height map layout */
+.homepage-root > main {
+  display: block  !important;
+  flex: unset     !important;
+  flex-grow: unset !important;
+  height: auto    !important;
+  min-height: unset !important;
+  overflow: visible !important;
+}
+
+/* <header> — neutralizirati SAMO layout iz App.css.
+ *
+ * Prije je ovdje stajalo `background: none !important` i
+ * `border-bottom: none !important`. Namjera je bila pobiti `.map-page > header`,
+ * ali je pogodilo i vlastiti inline stil zaglavlja — a pravilo s `!important`
+ * u stylesheetu jače je od inline stila. Posljedica: sticky zaglavlje bez
+ * pozadine i bez donjeg ruba, kroz koje sadržaj prolazi pri skrolu.
+ *
+ * Izgled zaglavlja zato sada živi ovdje, gdje ga ništa ne gazi. */
+.homepage-root > header {
+  padding: 0 !important;              /* stvarni razmak postavlja unutarnji div */
+  min-height: auto !important;
+  height: auto !important;
+  background: rgba(248, 250, 252, 0.88) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* ── Layout koji se mora prelamati ──────────────────────────────────────────
+ *
+ * Hero i duboki blokovi bili su fiksni dvostupčani gridovi u inline stilu.
+ * Inline stil ne poznaje media query, pa se na telefonu tekst stiskao u pola
+ * širine, a maketa uz njega postajala nečitka. Grid predložak zato ide ovdje.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.hp-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hp-feature-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+/* Naizmjenični raspored bez `direction: rtl`.
+ *
+ * Stari trik je okretao smjer pisanja cijelog kontejnera da bi maketa došla
+ * slijeva. To radi dok je red širok, ali u jednom stupcu okrene i redoslijed
+ * čitanja: maketa dolazi PRIJE naslova koji je objašnjava. `order` mijenja
+ * samo raspored, nikad smjer teksta ni redoslijed u DOM-u. */
+.hp-feature-block.hp-reverse .hp-feature-copy { order: 2; }
+.hp-feature-block.hp-reverse .hp-feature-mock { order: 1; }
+
+@media (max-width: 900px) {
+  .hp-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .hp-hero-card { justify-content: flex-start !important; }
+}
+
+@media (max-width: 860px) {
+  .hp-feature-block {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  /* U jednom stupcu tekst uvijek ide prvi, bez obzira na stranu. */
+  .hp-feature-block.hp-reverse .hp-feature-copy { order: 1; }
+  .hp-feature-block.hp-reverse .hp-feature-mock { order: 2; }
+}
+
+@media (max-width: 640px) {
+  .hp-shell { padding-left: 16px !important; padding-right: 16px !important; }
+  .hp-hero-pad { padding: 48px 16px 40px !important; }
+  .hp-cta { padding: 40px 20px !important; }
+  /* Navigacija se skuplja na avatar; karta i manager dostupni su iz hero gumba. */
+  .hp-nav-link { display: none !important; }
+  .hp-footer-row { flex-direction: column; align-items: flex-start !important; }
+}
+
+/* ── Fokus: tipkovnica mora vidjeti gdje je ────────────────────────────────
+ * Kartice su <button> bez vidljivog fokusa jer im je obrub dio inline stila. */
+.homepage-root button:focus-visible,
+.homepage-root a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ── Poštuj „smanji animacije" ─────────────────────────────────────────────
+ * Hover na karticama pomiče element; korisnicima osjetljivim na kretanje to
+ * smeta, a postavka postoji upravo za to. */
+@media (prefers-reduced-motion: reduce) {
+  .homepage-root * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,421 @@
+/* ── ScoreTuner: ekran za ugađanje ocjene ───────────────────────────────────
+   Klizači ponovno upotrebljavaju `score-importance-slider` iz ScoreResults.css
+   (isti prag, isti izgled palca) — ovdje je samo raspored ekrana i specifična
+   ploča. */
+
+.st-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.st-hint {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+
+.st-hint-tight {
+  margin: 6px 0 0;
+  font-size: 0.7rem;
+}
+
+.st-muted { color: #94a3b8; font-size: 0.8125rem; }
+.st-error { color: #b91c1c; font-size: 0.8125rem; }
+
+/* Traka „nespremljeno" + primijeni/odabaci — ljepljiva da ne ode iz vida pri
+   klizanju kroz kategorije. */
+.st-dirty-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid #fde68a;
+  background: #fef9c3;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #713f12;
+}
+
+.st-dirty-actions { display: flex; gap: 8px; }
+
+.st-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+.st-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.st-btn-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.st-btn-primary:disabled { background: #93c5fd; border-color: #93c5fd; }
+
+.st-saved-banner {
+  position: relative;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  color: #14532d;
+}
+.st-saved-banner code {
+  background: #dcfce7;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.st-banner-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #166534;
+}
+
+/* ── Raspored: karta | prikvačene | klizači ───────────────────────────────── */
+.st-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.st-map {
+  position: relative;
+  height: 420px;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.st-map-empty {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.75rem;
+  color: #475569;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.st-pin {
+  /* Veći nego prije (16 px): u kap od 16 px ne stane brojka, a bez brojke su
+     sve prikvačene lokacije izgledale isto. */
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #0f172a;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Kap je zarotirana za -45°, pa se broj mora zarotirati NATRAG da stoji uspravno. */
+.st-pin-num {
+  transform: rotate(45deg);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.st-pin-error { background: #b91c1c; border-color: #fecaca; }
+
+/* Oznaka na kartici — ista boja i broj kao pin na karti. */
+.st-pin-badge {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Prekidač podloge ──────────────────────────────────────────────────────
+   Na karti, ne iznad nje — ondje ga se traži u svakom kartografskom alatu. */
+.st-basemaps {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+
+.st-basemap-btn {
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.st-basemap-btn:hover { background: #f1f5f9; }
+.st-basemap-btn.is-on { background: #0f172a; color: #fff; }
+
+.st-section-title {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.st-pin-card {
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+.st-pin-card-error { border-color: #fecaca; background: #fef2f2; }
+
+.st-pin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.st-pin-label { font-weight: 700; font-size: 0.8125rem; color: #0f172a; }
+.st-pin-remove {
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 0 2px;
+}
+.st-pin-remove:hover { color: #b91c1c; }
+
+.st-pin-scores {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.st-score-old { color: #94a3b8; font-size: 0.8125rem; text-decoration: line-through; }
+.st-score-new { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
+.st-score-delta { font-size: 0.75rem; font-weight: 700; }
+.st-score-delta.up { color: #16a34a; }
+.st-score-delta.down { color: #dc2626; }
+.st-rank {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* ── Klizači ─────────────────────────────────────────────────────────────── */
+.st-cat {
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.st-cat-zero {
+  background: #f8fafc;
+  opacity: 0.75;
+}
+
+.st-zero-title {
+  margin: 4px 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.st-slider-row { display: flex; flex-direction: column; gap: 4px; }
+.st-slider-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.st-slider-label { font-size: 0.8125rem; font-weight: 600; color: #0f172a; }
+
+.st-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.st-badge-negative { background: #fee2e2; color: #b91c1c; }
+
+.st-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-slider-name {
+  flex: 0 0 130px;
+  font-size: 0.72rem;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-slider-values {
+  flex: 0 0 90px;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+}
+.st-slider-old { color: #94a3b8; }
+.st-slider-new { font-weight: 700; color: #0f172a; }
+.st-slider-new.st-slider-changed { color: #1d4ed8; }
+
+.st-slider-checkbox { justify-content: space-between; }
+.st-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+/* ── Široki zaslon: karta | prikvačene | klizači u tri stupca ─────────────── */
+@media (min-width: 1100px) {
+  .st-columns {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .st-map {
+    flex: 1 1 60%;
+    height: 560px; /* na desktopu 420 px je sličica */
+  }
+  /* ⚠ SVAKI STUPAC SKROLA ZA SEBE.
+     Bez ovoga stupac s 35 kategorija razvuče cijelu stranicu, karta odluta
+     iznad vidljivog dijela i ugađanje se radi na slijepo — mičeš klizač, a
+     lokacije kojima gledaš ocjenu više nisu na ekranu.
+     `min-height: 0` je nužan: flex stavka se inače ne da smanjiti ispod
+     sadržaja i `overflow-y` ne radi ništa. */
+  .st-pins,
+  .st-sliders {
+    max-height: 560px;
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+  .st-pins { flex: 0 0 260px; }
+  .st-sliders { flex: 1 1 340px; }
+}
+
+@media (max-width: 1099px) {
+  .st-map { height: 380px; }
+}
+
+/* ── Razrada ocjene po kategorijama ────────────────────────────────────────
+   Bez nje ekran kaže da je ocjena pala s 5,80 na 5,40 i ništa više — a alat za
+   ugađanje postoji baš zato da se vidi ŠTO je to napravilo. Podaci stižu u
+   istom odgovoru (`calculate-science` vraća `categories`), pa ovo ne košta
+   nijedan dodatni zahtjev. */
+.st-breakdown-toggle {
+  margin-top: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: #2563eb;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.st-breakdown {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #eef2f7;
+}
+
+.st-breakdown-row {
+  display: grid;
+  /* Naziv se steže, brojke ne — poravnate su da se stupac čita odozgo. */
+  grid-template-columns: minmax(0, 1fr) 34px 30px 28px;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 0.6875rem;
+}
+
+.st-bd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #334155;
+}
+
+.st-bd-share { text-align: right; color: #64748b; }
+.st-bd-score { text-align: right; font-weight: 700; color: #0f172a; }
+/* Rizik ima OBRNUTU skalu (10 = opasnosti nema), pa se ne smije čitati kao
+   ostale ocjene. Boja je jedini znak da je to druga ljestvica. */
+.st-bd-score.is-neg { color: #b45309; }
+.st-bd-count { text-align: right; color: #94a3b8; }
+
+/* Upozorenje o dva modela ocjene — v. komentar uz njega u ScoreTuner.js.
+   Prigušeno žuto, ne crveno: ovo nije greška nego činjenica koju treba znati. */
+.st-hint-warn {
+  border-left: 3px solid #eab308;
+  border-radius: 0;   /* jednostrani rub + zaobljenje ne idu zajedno */
+  background: #fefce8;
+  padding: 8px 10px;
+  color: #713f12;
+}
+
+/* Dijagnostika ulaza — sitno, uz svaku lokaciju. Postoji da se na pitanje
+   „zašto se ocjena ne poklapa s analizom" odgovara brojkama, ne nagađanjem. */
+.st-input-summary {
+  margin: 4px 0 0;
+  font-size: 0.625rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}

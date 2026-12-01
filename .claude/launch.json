@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=3001&& set BROWSER=none&& npm --prefix Fronted/dream-dwell start"
+      ],
+      "port": 3001
+    }
+  ]
+}
